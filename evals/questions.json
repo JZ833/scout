@@ -124,8 +124,7 @@
       {
         "fact": "cheap to score",
         "match": [
-          "cheap",
-          "scor"
+          "\\b(?:cheap|eas(?:y|ily))\\b[^.]{0,30}\\bscor|\\bscor[^.]{0,30}\\b(?:cheap|eas(?:y|ily))"
         ],
         "doc": "Self-improving AI agents (memory, skills, evals).md",
         "quote": "1) Cheap scoring"
@@ -134,7 +133,7 @@
         "fact": "mistakes are easy to catch",
         "match": [
           "mistake",
-          "catch|caught"
+          "catch|caught|obvious|spot"
         ],
         "doc": "Self-improving AI agents (memory, skills, evals).md",
         "quote": "2) Easy-to-catch mistakes"
@@ -142,7 +141,7 @@
       {
         "fact": "it repeats often",
         "match": [
-          "repe(?:ti|at)"
+          "repe(?:ti|at)|every day"
         ],
         "doc": "Self-improving AI agents (memory, skills, evals).md",
         "quote": "3) High repetition"

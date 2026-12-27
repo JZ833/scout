@@ -32,7 +32,14 @@ RIGHT = {
     "workflow-build-time": "The sources don't say how long it took.",
 }
 
+# Other wordings that are just as right.
+ALSO_RIGHT = [
+    ("rsi-criteria", "The output must be easy to score, mistakes must be obvious, "
+                     "and the task must happen every day [2]."),
+]
+
 WRONG = [
+    ("rsi-criteria", "Scoring matters, mistakes happen, and agents handle daily tasks [1]."),
     ("ctr", "The average click-through rate is between 5% and 20% [1]."),
     ("ctr", "The sources don't cover this."),
     ("before-after", "The before image goes on the right and the after image goes on the left [1]."),
@@ -55,6 +62,11 @@ def test_every_question_has_a_right_answer_here():
 @pytest.mark.parametrize("qid", RIGHT)
 def test_right_answers_pass(qid):
     assert scoring.score_report(QUESTIONS[qid], RIGHT[qid], {})["correct"]
+
+
+@pytest.mark.parametrize("qid,answer", ALSO_RIGHT)
+def test_other_right_wordings_pass(qid, answer):
+    assert scoring.score_report(QUESTIONS[qid], answer, {})["correct"]
 
 
 @pytest.mark.parametrize("qid,answer", WRONG)
