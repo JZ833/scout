@@ -92,6 +92,7 @@ Rules:
 - Only cite a source that directly states the fact.
 - If the sources do not answer part of the question, write "The sources don't cover" and name that part.
 - Do not use outside knowledge. Do not use tables or add a list of sources.
+- Copy names and numbers exactly as the source writes them, even if they look wrong. Never add a guess about what was meant.
 - {_DATA_RULE}"""
 
     def run(self, question: str, sub_questions: list[str], sources: list[Source]) -> str:
@@ -105,7 +106,9 @@ Rules:
             f"Question: {question}\n\nYour draft:\n{report}\n\n"
             f"A fact checker found these problems:\n{issues}\n\n"
             "Rewrite the report. Correct each problem using the sources, or remove the claim. "
-            "Keep everything else the same. Reply with only the report."
+            "If a claim has no citation, add the number of the source that states it. "
+            "Keep everything else the same. Reply with only the report, and never mention "
+            "the draft, the fact checker, or what you changed."
         ))
 
     def _ask(self, sources: list[Source], task: str) -> str:
@@ -144,8 +147,11 @@ class Checker:
         reply = llm.chat_json([
             {"role": "system", "content":
                 "Decide whether the sources directly support the claim. It is supported only if "
-                "every part of it is stated in or clearly follows from the sources. Do not use "
-                f"outside knowledge. Give a one-sentence reason first. {_DATA_RULE}"},
+                "every part of it is stated in or clearly follows from the sources. Check each "
+                "name, number and detail, including anything in parentheses. A guess or an added "
+                "explanation that the sources do not give makes the whole claim unsupported, even "
+                "if it is true or worded carefully. Different wording with the same meaning is "
+                f"fine. Do not use outside knowledge. Give a one-sentence reason first. {_DATA_RULE}"},
             {"role": "user", "content": f"Sources:\n{_format_sources(cited)}\n\nClaim: {claim.text}"},
         ], self.SCHEMA)
 

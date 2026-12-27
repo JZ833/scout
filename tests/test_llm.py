@@ -1,4 +1,6 @@
 """Check what we send to Ollama, using a fake HTTP reply."""
+import runpy
+
 import httpx
 import pytest
 
@@ -20,6 +22,11 @@ def reply_with(monkeypatch):
         return sent
 
     return setup
+
+
+def test_default_address_skips_the_slow_localhost_lookup(monkeypatch):
+    monkeypatch.delenv("OLLAMA_URL", raising=False)
+    assert runpy.run_path(config.__file__)["OLLAMA_URL"] == "http://127.0.0.1:11434"
 
 
 def test_chat_sets_context_size_and_no_format(reply_with):

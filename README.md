@@ -2,7 +2,7 @@
 
 A local research assistant: load documents, ask questions, get answers with citations. Everything runs on your own machine through [Ollama](https://ollama.com), and no data leaves the computer.
 
-**Status:** Week 2 of 4. Question answering and the four-agent research pipeline are built. The pipeline is tested with a scripted stand-in for the model and has not been measured with a real one yet. The evaluation suite and the web UI come next.
+**Status:** Week 2 of 4. Question answering and the four-agent research pipeline are built. The pipeline has automated tests with a scripted stand-in for the model and has been tried on a few real questions. Its accuracy has not been measured yet. The evaluation suite and the web UI come next.
 
 ## How it works
 
@@ -22,7 +22,7 @@ RESEARCH question ──► Planner ──► Researcher ──► Writer ──
 - **Writer** drafts a report that cites those numbers.
 - **Checker** compares every claim with the sources it cites. Missing or made-up citations are caught by plain code; the model only judges whether a source supports a claim. A check that fails to run is reported as `unchecked`, never as a pass.
 
-If the checker finds problems, the writer gets one chance to fix them, and the new version is kept only if more of its claims hold up.
+If the checker finds problems, the writer gets one chance to fix them, and the new version is kept only if it has fewer problems and a larger share of its claims hold up.
 
 | File | Role |
 |---|---|

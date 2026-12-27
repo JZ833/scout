@@ -99,6 +99,27 @@ def test_worse_rewrite_is_thrown_away_but_problems_still_show(client, monkeypatc
     assert [v["status"] for v in body["verdicts"]] == ["supported", "unsupported"]
 
 
+def test_padding_a_report_does_not_count_as_fixing_it(client, monkeypatch):
+    # Same problem, one more good claim: the share rises from 1/2 to 2/3.
+    use(monkeypatch, f"{GOOD} {BAD}", f"{GOOD} {BAD} Dogs bark at strangers [2].")
+    client.post("/ingest")
+    body = client.post("/research", json={"question": "Tell me about pets"}).json()
+
+    assert body["revised"] is False
+    assert body["report"] == f"{GOOD} {BAD}"
+
+
+def test_deleting_good_claims_does_not_count_as_fixing_it(client, monkeypatch):
+    # Fewer problems (2 -> 1), but nothing true is left.
+    draft = f"{GOOD} {BAD} Dogs sleep 99 days [2]."
+    use(monkeypatch, draft, BAD)
+    client.post("/ingest")
+    body = client.post("/research", json={"question": "Tell me about pets"}).json()
+
+    assert body["revised"] is False
+    assert body["report"] == draft
+
+
 def test_admitting_a_gap_beats_a_report_that_is_all_wrong(client, monkeypatch):
     use(monkeypatch, BAD, "The sources don't cover this.")
     client.post("/ingest")

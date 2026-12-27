@@ -40,13 +40,19 @@ def supported_share(verdicts: list[Verdict]) -> float | None:
     return sum(v.status == "supported" for v in verdicts) / len(verdicts)
 
 
+def _problem_count(verdicts: list[Verdict]) -> int:
+    return sum(v.status != "supported" for v in verdicts)
+
+
 def _is_better(report: str, verdicts: list[Verdict], old: list[Verdict]) -> bool:
     """Should the rewrite replace the draft? `old` always has at least one problem."""
     share, old_share = supported_share(verdicts), supported_share(old) or 0.0
     if share is None:
         # Dropping every claim only helps if none of them held up.
         return bool(report.strip()) and old_share == 0
-    return share > old_share
+    # Share alone can be fooled: adding one easy claim raises it without fixing
+    # anything. Problems alone can be too: deleting good claims along with bad.
+    return _problem_count(verdicts) < _problem_count(old) and share > old_share
 
 
 def run(question: str) -> Result:

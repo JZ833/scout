@@ -8,9 +8,10 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Where Ollama is listening. Natively on Windows it is localhost:11434;
-# inside Docker Compose it is the "ollama" service name.
-OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434")
+# Where Ollama is listening. Inside Docker Compose it is the "ollama" service
+# name. Use 127.0.0.1, not "localhost": Windows tries the IPv6 address for
+# localhost first, and Ollama doesn't answer there, so every call waits 2 seconds.
+OLLAMA_URL = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434")
 
 # The model that writes answers, and the model that turns text into vectors.
 CHAT_MODEL = os.getenv("CHAT_MODEL", "qwen3.5:9b-q4_K_M")
