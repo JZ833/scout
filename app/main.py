@@ -1,19 +1,23 @@
 """Scout API: ingest documents, ask questions, and run cited research reports.
 
 Run:  uvicorn app.main:app --reload
+Page: http://localhost:8000       (after `npm run build` in web/)
 Docs: http://localhost:8000/docs  (FastAPI builds this page for you)
 """
+import json
 import shutil
+from collections.abc import Iterator
 
 import httpx
 from fastapi import FastAPI, HTTPException, Request, UploadFile
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from . import config, llm, research, store
 from .chunking import SUPPORTED
 
-app = FastAPI(title="Scout", description="Local research assistant", version="0.2.0")
+app = FastAPI(title="Scout", description="Local research assistant", version="0.3.0")
 
 SYSTEM_PROMPT = """You answer questions using ONLY the numbered sources provided.
 Rules:
@@ -73,8 +77,11 @@ class ResearchResponse(BaseModel):
 @app.exception_handler(httpx.HTTPError)
 def ollama_error(request: Request, exc: httpx.HTTPError):
     """Say what is wrong instead of returning a bare 500."""
-    return JSONResponse(status_code=503, content={
-        "detail": f"Ollama call failed ({type(exc).__name__}). Is it running, with both models pulled?"})
+    return JSONResponse(status_code=503, content={"detail": _ollama_hint(exc)})
+
+
+def _ollama_hint(exc: httpx.HTTPError) -> str:
+    return f"Ollama call failed ({type(exc).__name__}). Is it running, with both models pulled?"
 
 
 @app.get("/health")
@@ -82,6 +89,12 @@ def health():
     """Quick check that the API, Ollama, and the vector store are working."""
     return {"ollama": llm.is_up(), "chunks_indexed": store.count(),
             "chat_model": config.CHAT_MODEL, "embed_model": config.EMBED_MODEL}
+
+
+@app.get("/documents")
+def documents():
+    """List the indexed documents."""
+    return store.documents()
 
 
 @app.post("/ingest")
@@ -130,9 +143,12 @@ def _rounded(share: float | None) -> float | None:
 def run_research(req: ResearchRequest):
     """Plan, research, write, and fact-check a report. Slow: many model calls."""
     try:
-        result = research.run(req.question)
+        return _response(research.run(req.question))
     except research.NoDocuments:
         raise HTTPException(404, "No documents indexed yet. POST /ingest first.")
+
+
+def _response(result: research.Result) -> ResearchResponse:
     return ResearchResponse(
         question=result.question,
         sub_questions=result.sub_questions,
@@ -143,3 +159,32 @@ def run_research(req: ResearchRequest):
         supported_share=_rounded(research.supported_share(result.verdicts)),
         draft_supported_share=_rounded(research.supported_share(result.draft_verdicts)),
     )
+
+
+@app.post("/research/stream")
+def stream_research(req: ResearchRequest):
+    """Like /research, but send one JSON line after every step.
+
+    The last line is the full result, or {"type": "error"}. By the time a step
+    fails the status code has already been sent, so errors travel in the stream.
+    """
+    return StreamingResponse(_event_lines(req.question), media_type="application/x-ndjson")
+
+
+def _event_lines(question: str) -> Iterator[str]:
+    try:
+        for event in research.steps(question):
+            yield json.dumps(event, default=_to_dict) + "\n"
+    except research.NoDocuments:
+        yield json.dumps({"type": "error", "detail": "No documents indexed yet."}) + "\n"
+    except httpx.HTTPError as exc:
+        yield json.dumps({"type": "error", "detail": _ollama_hint(exc)}) + "\n"
+
+
+def _to_dict(value) -> dict:
+    return _response(value).model_dump() if isinstance(value, research.Result) else vars(value)
+
+
+# Last, because "/" would otherwise hide the routes above.
+if config.WEB_DIR.is_dir():
+    app.mount("/", StaticFiles(directory=config.WEB_DIR, html=True), name="web")

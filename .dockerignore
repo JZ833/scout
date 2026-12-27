@@ -1,0 +1,8 @@
+.git
+.venv
+**/__pycache__
+**/node_modules
+web/dist
+# Documents and the index are mounted from disk, never baked into the image.
+data
+evals

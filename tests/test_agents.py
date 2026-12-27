@@ -3,6 +3,7 @@ import pytest
 
 from app import config, llm, store
 from app.agents import Checker, Planner, Researcher, Source, Verdict, Writer
+from app.claims import split_claims
 
 SOURCES = [Source(1, "a.md::0", "a.md", "Cats sleep 15 hours a day."),
            Source(2, "b.md::0", "b.md", "Dogs bark at strangers.")]
@@ -69,33 +70,37 @@ def test_writer_gets_numbered_sources_and_problems(monkeypatch):
 
 # --- Checker
 
+def check(report):
+    return list(Checker().run(split_claims(report), SOURCES))
+
+
 def test_checker_flags_missing_and_fake_citations_without_the_model():
     # chat_json is not faked here, so asking the model would raise.
-    verdicts = Checker().run("Cats sleep. Dogs bark [9].", SOURCES)
+    verdicts = check("Cats sleep. Dogs bark [9].")
     assert [v.status for v in verdicts] == ["uncited", "bad_citation"]
 
 
 def test_checker_shows_the_model_only_the_cited_source(json_reply):
     prompts = json_reply({"supported": True, "reason": "Stated."})
-    verdicts = Checker().run("Cats sleep 15 hours a day [1].", SOURCES)
+    verdicts = check("Cats sleep 15 hours a day [1].")
     assert verdicts[0].status == "supported"
     assert "Cats sleep" in prompts[0] and "Dogs bark" not in prompts[0]
 
 
 def test_checker_hides_citation_marks_from_the_model(json_reply):
     prompts = json_reply({"supported": True, "reason": "Stated."})
-    verdict = Checker().run("Cats sleep [1] and dogs bark [1, 2].", SOURCES)[0]
+    verdict = check("Cats sleep [1] and dogs bark [1, 2].")[0]
     assert prompts[0].endswith("Claim: Cats sleep and dogs bark.")
     assert verdict.claim == "Cats sleep [1] and dogs bark [1, 2]."  # the report keeps them
 
 
 def test_checker_reports_unsupported(json_reply):
-    json_reply({"supported": False, "reason": "It says 15, not 20."})
-    verdict = Checker().run("Cats sleep 20 hours a day [1].", SOURCES)[0]
+    json_reply({"supported": False, "reason": "It says 15, not 20. }"})  # a stray brace is dropped
+    verdict = check("Cats sleep 20 hours a day [1].")[0]
     assert (verdict.status, verdict.reason) == ("unsupported", "It says 15, not 20.")
 
 
 @pytest.mark.parametrize("bad", [None, {}, {"supported": "true"}])
 def test_failed_check_is_never_a_pass(json_reply, bad):
     json_reply(bad)
-    assert Checker().run("Cats sleep [1].", SOURCES)[0].status == "unchecked"
+    assert check("Cats sleep [1].")[0].status == "unchecked"

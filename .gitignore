@@ -13,3 +13,7 @@ data/docs/*
 evals/corpus/
 evals/index/
 evals/results/
+
+# Web page: packages and the built page
+web/node_modules/
+web/dist/

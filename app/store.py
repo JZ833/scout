@@ -7,6 +7,7 @@ Search:   question -> embedding -> Chroma finds the closest chunks
 meaning ends up with vectors pointing in similar directions.
 """
 import threading
+from collections import Counter
 from pathlib import Path
 
 import chromadb
@@ -85,3 +86,9 @@ def search(question: str, k: int | None = None) -> list[dict]:
 
 def count() -> int:
     return _collection().count()
+
+
+def documents() -> list[dict]:
+    """Return each indexed document with its number of passages."""
+    counts = Counter(m["source"] for m in _collection().get(include=["metadatas"])["metadatas"])
+    return [{"name": name, "passages": n} for name, n in sorted(counts.items())]

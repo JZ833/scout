@@ -152,3 +152,54 @@ def test_ollama_down_is_503_with_a_hint(client, monkeypatch):
     response = client.post("/research", json={"question": "Anything?"})
     assert response.status_code == 503
     assert "Ollama" in response.json()["detail"]
+
+
+def stream(client):
+    response = client.post("/research/stream", json={"question": "Tell me about pets"})
+    assert response.status_code == 200
+    return [json.loads(line) for line in response.text.splitlines()]
+
+
+def test_stream_reports_every_step_in_order(client, monkeypatch):
+    use(monkeypatch, f"{GOOD} {BAD}", GOOD)
+    client.post("/ingest")
+    events = stream(client)
+
+    assert [e["type"] for e in events] == [
+        "plan", "sources", "draft", "verdict", "verdict", "fixing", "rewrite", "verdict", "result"]
+    assert [e["round"] for e in events if e["type"] == "verdict"] == [1, 1, 2]
+    assert events[2]["claims"] == 2 and events[5]["problems"] == 1
+
+
+def test_stream_ends_with_the_same_result_as_research(client, monkeypatch):
+    use(monkeypatch, f"{GOOD} {BAD}", GOOD)
+    client.post("/ingest")
+    whole = client.post("/research", json={"question": "Tell me about pets"}).json()
+    assert stream(client)[-1]["result"] == whole
+
+
+def test_stream_says_when_nothing_is_indexed(client, monkeypatch):
+    use(monkeypatch, GOOD)
+    assert stream(client)[-1] == {"type": "error", "detail": "No documents indexed yet."}
+
+
+def test_stream_reports_ollama_failing_halfway(client, monkeypatch):
+    model = FakeModel(GOOD)
+
+    def fails_when_writing(messages, temperature=0.2, schema=None):
+        if schema is None:
+            raise httpx.ConnectError("refused")
+        return model(messages, temperature, schema)
+
+    monkeypatch.setattr(llm, "chat", fails_when_writing)
+    client.post("/ingest")
+    events = stream(client)
+    assert [e["type"] for e in events] == ["plan", "sources", "error"]
+    assert "Ollama" in events[-1]["detail"]
+
+
+def test_documents_lists_what_is_indexed(client):
+    assert client.get("/documents").json() == []
+    client.post("/ingest")
+    assert client.get("/documents").json() == [
+        {"name": "cats.md", "passages": 1}, {"name": "dogs.md", "passages": 1}]

@@ -5,9 +5,11 @@
 The fix step runs one time at most. Without a limit, a writer and a checker
 that disagree could loop forever.
 """
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from .agents import Checker, Planner, Researcher, Source, Verdict, Writer
+from .claims import split_claims
 
 # "unchecked" is left out: the writer can't fix a check that failed to run.
 FIXABLE = {"unsupported", "uncited", "bad_citation"}
@@ -55,25 +57,52 @@ def _is_better(report: str, verdicts: list[Verdict], old: list[Verdict]) -> bool
     return _problem_count(verdicts) < _problem_count(old) and share > old_share
 
 
-def run(question: str) -> Result:
+def steps(question: str) -> Iterator[dict]:
+    """Run the agents and yield an event after each step.
+
+    Each event has a "type". The last one is always {"type": "result"}.
+    """
     sub_questions = Planner().run(question)
+    yield {"type": "plan", "sub_questions": sub_questions}
+
     # Search for the original question too: rewording it can lose the detail
     # that finds the right passage.
     sources = Researcher().run(list(dict.fromkeys([question, *sub_questions])))
     if not sources:
         raise NoDocuments
+    yield {"type": "sources", "sources": sources}
 
     writer, checker = Writer(), Checker()
     draft = writer.run(question, sub_questions, sources)
-    draft_verdicts = checker.run(draft, sources)
+    claims = split_claims(draft)
+    yield {"type": "draft", "report": draft, "claims": len(claims)}
+
+    draft_verdicts = []
+    for verdict in checker.run(claims, sources):
+        draft_verdicts.append(verdict)
+        yield {"type": "verdict", "round": 1, "verdict": verdict}
     report, verdicts, revised = draft, draft_verdicts, False
 
     problems = [v for v in draft_verdicts if v.status in FIXABLE]
     if problems:
+        yield {"type": "fixing", "problems": len(problems)}
         second = writer.revise(question, draft, problems, sources)
-        second_verdicts = checker.run(second, sources)
+        claims = split_claims(second)
+        yield {"type": "rewrite", "claims": len(claims)}
+
+        second_verdicts = []
+        for verdict in checker.run(claims, sources):
+            second_verdicts.append(verdict)
+            yield {"type": "verdict", "round": 2, "verdict": verdict}
         # A rewrite can make things worse, so keep it only if it checks out better.
         if _is_better(second, second_verdicts, draft_verdicts):
             report, verdicts, revised = second, second_verdicts, True
 
-    return Result(question, sub_questions, sources, report, verdicts, draft, draft_verdicts, revised)
+    yield {"type": "result", "result": Result(
+        question, sub_questions, sources, report, verdicts, draft, draft_verdicts, revised)}
+
+
+def run(question: str) -> Result:
+    """Run every step and return only the finished result."""
+    *_, last = steps(question)
+    return last["result"]

@@ -2,7 +2,9 @@
 
 A local research assistant: load documents, ask questions, get answers with citations. Everything runs on your own machine through [Ollama](https://ollama.com), and no data leaves the computer.
 
-**Status:** Week 3 of 4. Question answering, the four-agent research pipeline, and an accuracy test are built. It gets 20 of 20 known questions right after fixes made on those same questions (see [Accuracy test](#accuracy-test)). The web UI comes next.
+![The Scout page: four agents on a scale, a cited report, and its sources](docs/screenshot.png)
+
+**Status:** Week 4 of 4. Question answering, the four-agent research pipeline, an accuracy test, and the web page are built. It gets 20 of 20 known questions right after fixes made on those same questions (see [Accuracy test](#accuracy-test)). The demo video comes next.
 
 ## How it works
 
@@ -24,20 +26,25 @@ RESEARCH question ──► Planner ──► Researcher ──► Writer ──
 
 If the checker finds problems, the writer gets one chance to fix them, and the new version is kept only if it has fewer problems and a larger share of its claims hold up.
 
+The page shows this live. `POST /research/stream` sends one line of JSON after every step, and the page builds its state from those events.
+
 | File | Role |
 |---|---|
+| `web/src/run.ts` | Turns the events into what the page shows (one plain function, tested without a browser) |
+| `web/src/api.ts` | Reads the event stream, even when a line arrives in pieces |
+| `web/src/Report.tsx` | Draws the report with clickable citations, and drops pictures and outside links |
 | `app/agents.py` | The four agents |
-| `app/research.py` | Runs the agents in order, with the single fix step |
+| `app/research.py` | Runs the agents in order, with the single fix step, and yields an event after each |
 | `app/claims.py` | Splits a report into claims and reads their citations |
 | `app/config.py` | Settings from environment variables |
 | `app/chunking.py` | Reads documents and splits them into overlapping chunks |
 | `app/llm.py` | Minimal client for Ollama's `/api/embed` and `/api/chat` |
 | `app/store.py` | Stores and searches embeddings in Chroma, and drops passages from deleted documents |
-| `app/main.py` | FastAPI endpoints: `/health`, `/ingest`, `/upload`, `/ask`, `/research` |
+| `app/main.py` | FastAPI endpoints: `/health`, `/documents`, `/ingest`, `/upload`, `/ask`, `/research`, `/research/stream`. Also serves the page |
 
 ## Run it (Windows, no Docker)
 
-Requires Python 3.12 and Ollama.
+Requires Python 3.12, Node 24 and Ollama.
 
 ```powershell
 ollama pull qwen3.5:9b-q4_K_M   # skip if already installed
@@ -45,10 +52,13 @@ ollama pull nomic-embed-text
 py -3.12 -m venv .venv          # or: py -V:Astral/CPython3.12.16 -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-uvicorn app.main:app --reload
+cd web; npm ci --ignore-scripts; npm run build; cd ..   # build the page once
+uvicorn app.main:app
 ```
 
-Open http://localhost:8000/docs, run `POST /ingest`, then `POST /ask` with a question such as `{"question": "What are the two stages of a RAG system?"}`.
+Open http://localhost:8000, choose **Read folder again**, and ask a question. The API has its own page at http://localhost:8000/docs.
+
+To work on the page itself, keep `uvicorn` running and start `npm run dev` in `web/`. It reloads as you edit.
 
 ## Run it with Docker
 
@@ -61,7 +71,9 @@ docker compose exec ollama ollama pull nomic-embed-text
 ## Tests
 
 ```powershell
-pytest -q
+pytest -q                 # the API and the agents
+cd web; npm test          # the page
+npm run typecheck
 ```
 
 The tests never call Ollama, so they need no graphics card.
@@ -96,9 +108,16 @@ How to read this:
 - The first automatic score was 17/20. Reading every report showed one answer was right but worded differently from the key, so the key was corrected and the saved reports were scored again.
 - `nomic-embed-text` recommends task labels (`search_query:` and `search_document:`). They made no clear difference here, so they are not used.
 
+## Privacy
+
+- The page loads nothing from the internet. Its font is bundled.
+- A document can contain hidden instructions, and a model that reads it may repeat them. So the page never loads a picture or opens a link from a report, because either could carry private text to another website.
+- There is no login. Run it on your own machine only, not on a public server.
+
 ## Roadmap
 
 - [x] Week 1: ingestion, vector search, cited answers, FastAPI, Docker
 - [x] Week 2: planner, researcher, writer, and checker agents
 - [x] Week 3: evaluation set and citation-accuracy metrics
-- [ ] Week 4: TypeScript/React UI with live agent progress, demo video
+- [x] Week 4: TypeScript/React page with live agent progress
+- [ ] Demo video

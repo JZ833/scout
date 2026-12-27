@@ -44,3 +44,6 @@ TOP_K = int(os.getenv("TOP_K", "5"))
 # the researcher fetches for each one.
 MAX_SUBQUESTIONS = int(os.getenv("MAX_SUBQUESTIONS", "5"))
 RESEARCH_K = int(os.getenv("RESEARCH_K", "4"))
+
+# The built web page (see web/). The API serves it at "/" when it exists.
+WEB_DIR = Path(os.getenv("WEB_DIR", BASE_DIR / "web" / "dist"))
