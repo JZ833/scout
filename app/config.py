@@ -1,0 +1,35 @@
+"""All settings in one place, read from environment variables.
+
+Keeping config here means the same code runs on your laptop and inside
+Docker: only the environment changes (e.g. OLLAMA_URL).
+"""
+import os
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+# Where Ollama is listening. Natively on Windows it is localhost:11434;
+# inside Docker Compose it is the "ollama" service name.
+OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434")
+
+# The model that writes answers, and the model that turns text into vectors.
+CHAT_MODEL = os.getenv("CHAT_MODEL", "qwen3.5:9b-q4_K_M")
+EMBED_MODEL = os.getenv("EMBED_MODEL", "nomic-embed-text")
+
+# Let reasoning models think before answering? Slower but sometimes better.
+THINK = os.getenv("THINK", "false").lower() == "true"
+
+# Where the vector database saves itself on disk.
+CHROMA_DIR = Path(os.getenv("CHROMA_DIR", BASE_DIR / "data" / "chroma"))
+COLLECTION = os.getenv("COLLECTION", "scout_docs")
+
+# Folder of documents to ingest by default.
+DOCS_DIR = Path(os.getenv("DOCS_DIR", BASE_DIR / "data" / "docs"))
+
+# Chunking: how many characters per chunk, and how much neighbouring
+# chunks overlap so a sentence cut at a boundary still appears whole once.
+CHUNK_SIZE = int(os.getenv("CHUNK_SIZE", "1000"))
+CHUNK_OVERLAP = int(os.getenv("CHUNK_OVERLAP", "150"))
+
+# How many chunks to retrieve per question.
+TOP_K = int(os.getenv("TOP_K", "5"))

@@ -1,0 +1,22 @@
+services:
+  ollama:
+    image: ollama/ollama:latest
+    volumes:
+      - ollama-models:/root/.ollama   # keep downloaded models between restarts
+    ports:
+      - "11434:11434"
+
+  api:
+    build: .
+    depends_on:
+      - ollama
+    environment:
+      OLLAMA_URL: http://ollama:11434   # the service name, not localhost
+      CHROMA_DIR: /app/data/chroma
+    volumes:
+      - ./data:/app/data                # documents and the index live on your disk
+    ports:
+      - "8000:8000"
+
+volumes:
+  ollama-models:
