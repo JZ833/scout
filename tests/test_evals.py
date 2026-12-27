@@ -95,9 +95,20 @@ def test_fact_that_search_missed():
     assert scoring.score_fact(FACT, "They sleep 15 hours [2].", {2: "Dogs bark."})["retrieved"] is False
 
 
+@pytest.mark.parametrize("qid,report,needless", [
+    ("ctr", RIGHT["ctr"], False),
+    ("ctr", "The sources don't cover the rate. It is between 2% and 10% [1].", True),
+    ("ctr", RIGHT["ctr"] + " The sources do not mention other platforms.", True),
+    ("tubebuddy-price", RIGHT["tubebuddy-price"], False),
+    ("bottom-half-trap", "The sources don't say that. Move key elements to the top [1].", False),
+])
+def test_needless_gap_lines_are_counted(qid, report, needless):
+    assert scoring.score_report(QUESTIONS[qid], report, {})["needless_gap"] is needless
+
+
 def test_check_key_finds_mistakes(tmp_path):
     (tmp_path / "cats.md").write_text("Cats sleep 15 hours\na day.", encoding="utf-8")
-    good = {"id": "a", "facts": [FACT]}
+    good = {"id": "a", "kind": "fact", "facts": [FACT]}
     assert run.check_key([good], tmp_path) == []
     for change in ({"doc": "gone.md"}, {"quote": "Cats sleep 20 hours"}, {"match": ["20"]}):
         assert len(run.check_key([{"id": "a", "facts": [{**FACT, **change}]}], tmp_path)) == 1

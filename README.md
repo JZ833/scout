@@ -2,7 +2,7 @@
 
 A local research assistant: load documents, ask questions, get answers with citations. Everything runs on your own machine through [Ollama](https://ollama.com), and no data leaves the computer.
 
-**Status:** Week 3 of 4. Question answering, the four-agent research pipeline, and an accuracy test are built. The first run got 18 of 20 questions fully right (see [Accuracy test](#accuracy-test)). The web UI comes next.
+**Status:** Week 3 of 4. Question answering, the four-agent research pipeline, and an accuracy test are built. It gets 20 of 20 known questions right after fixes made on those same questions (see [Accuracy test](#accuracy-test)). The web UI comes next.
 
 ## How it works
 
@@ -17,8 +17,8 @@ RESEARCH question ──► Planner ──► Researcher ──► Writer ──
                                                    └─ fix once ┘
 ```
 
-- **Planner** splits the question into sub-questions.
-- **Researcher** searches the documents for each one and numbers the passages. It uses no chat model.
+- **Planner** splits a broad question into sub-questions.
+- **Researcher** searches the documents for the original question and each sub-question, and numbers the passages. It uses no chat model.
 - **Writer** drafts a report that cites those numbers.
 - **Checker** compares every claim with the sources it cites. Missing or made-up citations are caught by plain code; the model only judges whether a source supports a claim. A check that fails to run is reported as `unchecked`, never as a pass.
 
@@ -75,22 +75,26 @@ python -m evals.run           # the full test
 
 20 questions with known answers: 12 single facts, 4 with several parts, 1 with a wrong premise, and 3 whose answer isn't in the documents. Scoring is plain text matching (`evals/scoring.py`), so the model never grades itself. Each report is scored twice, before and after the checker. Every expected fact has a word-for-word quote that must exist in the documents. The documents are private and not in the repository.
 
-First run, 2026-12-27, `qwen3.5:9b-q4_K_M` on an RTX 5070 Ti, 196 passages:
+Results on 2026-12-27, `qwen3.5:9b-q4_K_M` on an RTX 5070 Ti, 196 passages. Each column is one run:
 
-| Measure | First draft | After the checker |
+| Measure (after the checker) | First version | After the fixes |
 |---|---|---|
-| questions fully right | 17/20 (85%) | 18/20 (90%) |
-| facts found by search | 32/34 (94%) | 32/34 (94%) |
-| facts stated in the report | 30/34 (88%) | 31/34 (91%) |
-| stated facts with a correct source | 30/30 (100%) | 31/31 (100%) |
+| questions fully right | 18/20 (90%) | 20/20 (100%) |
+| facts found by search | 32/34 (94%) | 34/34 (100%) |
+| facts stated in the report | 31/34 (91%) | 34/34 (100%) |
+| stated facts with a correct source | 31/31 (100%) | 34/34 (100%) |
+| answers with no needless "not covered" line | 9/17 (53%) | 16/17 (94%) |
 | missing answers admitted | 3/3 (100%) | 3/3 (100%) |
+| time for all 20 questions | 156 s | 82 s |
+
+What changed: the original question is now searched as well as the planner's sub-questions (rewording had lost the detail that finds the right passage), the planner makes fewer sub-questions for simple questions, and the writer starts with the answer.
 
 How to read this:
 
-- It is one run of 20 questions, so a difference of one question (draft against checked) proves nothing yet.
-- The automatic score was first 17/20. Reading every report showed one answer was right but worded differently from the key, so the key was corrected and the saved reports were scored again.
-- Known weakness the score doesn't show: three correct reports also claimed the sources "don't cover" something they then answered.
-- One miss was a search failure (the right passage was never found), and one was the writer skipping a fact it had.
+- The fixes were made after seeing these questions, so 20/20 is not an estimate for new ones.
+- The checker's effect is unproven: it gained one question in the first run (17 to 18) and none in the second, where the drafts were already right.
+- The first automatic score was 17/20. Reading every report showed one answer was right but worded differently from the key, so the key was corrected and the saved reports were scored again.
+- `nomic-embed-text` recommends task labels (`search_query:` and `search_document:`). They made no clear difference here, so they are not used.
 
 ## Roadmap
 

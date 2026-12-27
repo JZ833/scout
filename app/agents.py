@@ -53,9 +53,10 @@ class Planner:
     def run(self, question: str) -> list[str]:
         reply = llm.chat_json([
             {"role": "system", "content":
-                f"Split the user's question into 3 to {config.MAX_SUBQUESTIONS} short sub-questions "
-                "that together answer it. Each must make sense by itself, without the others. "
-                "Do not answer them."},
+                "Split the user's question into the short sub-questions needed to answer it: one if "
+                f"it is simple, at most {config.MAX_SUBQUESTIONS} if it is broad. Never add topics "
+                "the user did not ask about. Keep the names and details from the question, so each "
+                "makes sense by itself. Do not answer them."},
             {"role": "user", "content": question},
         ], self.SCHEMA)
 
@@ -90,14 +91,15 @@ class Writer:
 Rules:
 - Every sentence that states a fact ends with its source number, e.g. [2] or [1][3].
 - Only cite a source that directly states the fact.
-- If the sources do not answer part of the question, write "The sources don't cover" and name that part.
+- Start with the answer. Say only what helps to answer the question.
+- If no source answers a part of the user's question, write "The sources don't cover" and name that part. Read every source before you decide that. Never write it about something you do answer, or something the user did not ask.
 - Do not use outside knowledge. Do not use tables or add a list of sources.
 - Copy names and numbers exactly as the source writes them, even if they look wrong. Never add a guess about what was meant.
 - {_DATA_RULE}"""
 
     def run(self, question: str, sub_questions: list[str], sources: list[Source]) -> str:
         outline = "\n".join(f"- {q}" for q in sub_questions)
-        return self._ask(sources, f"Question: {question}\n\nCover these points:\n{outline}")
+        return self._ask(sources, f"Question: {question}\n\nPoints that may help:\n{outline}")
 
     def revise(self, question: str, report: str, problems: list[Verdict],
                sources: list[Source]) -> str:

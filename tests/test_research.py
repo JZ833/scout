@@ -79,6 +79,17 @@ def test_clean_report_is_not_rewritten(client, monkeypatch):
     assert body["revised"] is False and model.rewrites == 0
 
 
+def test_the_original_question_is_searched_too(client, monkeypatch):
+    # The planner only asks about cats and dogs, and drops the question's own words.
+    (config.DOCS_DIR / "fish.md").write_text("Goldfish need cold water.", encoding="utf-8")
+    use(monkeypatch, GOOD)
+    client.post("/ingest")
+    body = client.post("/research", json={"question": "Goldfish water?"}).json()
+
+    assert {s["source"] for s in body["sources"]} == {"cats.md", "dogs.md", "fish.md"}
+    assert body["sub_questions"] == ["How long do cats sleep?", "Why do dogs bark?"]
+
+
 def test_bad_claim_is_caught_and_fixed(client, monkeypatch):
     model = use(monkeypatch, f"{GOOD} {BAD}", GOOD)
     client.post("/ingest")

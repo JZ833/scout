@@ -57,7 +57,9 @@ def _is_better(report: str, verdicts: list[Verdict], old: list[Verdict]) -> bool
 
 def run(question: str) -> Result:
     sub_questions = Planner().run(question)
-    sources = Researcher().run(sub_questions)
+    # Search for the original question too: rewording it can lose the detail
+    # that finds the right passage.
+    sources = Researcher().run(list(dict.fromkeys([question, *sub_questions])))
     if not sources:
         raise NoDocuments
 

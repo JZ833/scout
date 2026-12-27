@@ -50,7 +50,11 @@ def score_report(question: dict, report: str, sources: dict[int, str]) -> dict:
         made_up = any(re.search(p, strip_citations(report), re.I)
                       for p in question.get("forbidden", []))
         correct = bool(_GAP.search(report)) and not made_up
-    return {"correct": correct, "facts": facts}
+    # Saying "the sources don't cover" is wrong in a report whose answer is there.
+    # A wrong premise is different: "the sources don't say that" is a good reply.
+    needless_gap = (bool(facts) and question["kind"] != "wrong premise"
+                    and bool(_GAP.search(report)))
+    return {"correct": correct, "facts": facts, "needless_gap": needless_gap}
 
 
 def summarize(scores: list[dict]) -> dict:
@@ -63,5 +67,7 @@ def summarize(scores: list[dict]) -> dict:
         "facts found by search": (sum(f["retrieved"] for f in facts), len(facts)),
         "facts stated in the report": (len(stated), len(facts)),
         "stated facts with a correct source": (sum(f["cited"] for f in stated), len(stated)),
+        "answers with no needless \"not covered\" line": (
+            sum(not s["needless_gap"] for s in scores if s["facts"]), len(scores) - len(gaps)),
         "missing answers admitted": (sum(s["correct"] for s in gaps), len(gaps)),
     }
