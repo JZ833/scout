@@ -66,6 +66,17 @@ pytest -q
 
 The tests never call Ollama, so they need no graphics card.
 
+## Accuracy test
+
+```powershell
+python -m evals.run --check   # check the answer key only, no graphics card needed
+python -m evals.run           # the full test
+```
+
+20 questions with known answers: 12 single facts, 4 with several parts, 1 with a wrong premise, and 3 whose answer isn't in the documents. Scoring is plain text matching (`evals/scoring.py`), so the model never grades itself. Each report is scored twice, before and after the checker. Every expected fact has a word-for-word quote that must exist in the documents. The documents are private and not in the repository.
+
+No results yet.
+
 ## Roadmap
 
 - [x] Week 1: ingestion, vector search, cited answers, FastAPI, Docker

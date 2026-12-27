@@ -1,0 +1,444 @@
+[
+  {
+    "id": "ctr",
+    "kind": "fact",
+    "question": "What is the average click-through rate on YouTube?",
+    "facts": [
+      {
+        "fact": "between 2% and 10%",
+        "match": [
+          "\\b2\\s*%?\\s*(?:to|and|-|–)\\s*10\\s*(?:%|percent)"
+        ],
+        "doc": "11 Thumbnail Design Hacks Top Creators Use on YouTube.md",
+        "quote": "which typically averages between 2% and 10%"
+      }
+    ]
+  },
+  {
+    "id": "before-after",
+    "kind": "fact",
+    "question": "In a before-and-after thumbnail, which side should each picture go on?",
+    "facts": [
+      {
+        "fact": "before on the left",
+        "match": [
+          "before(?:(?!after|right)[^.]){0,60}\\bleft\\b|\\bleft\\b(?:(?!after|right|,|;|\\band\\b)[^.]){0,60}before"
+        ],
+        "doc": "11 Thumbnail Design Hacks Top Creators Use on YouTube.md",
+        "quote": "Ensure the \"before\" image is on the left"
+      },
+      {
+        "fact": "after on the right",
+        "match": [
+          "\\bafter(?:(?!before|left)[^.]){0,60}\\bright\\b|\\bright\\b(?:(?!before|left|,|;|\\band\\b)[^.]){0,60}\\bafter"
+        ],
+        "doc": "11 Thumbnail Design Hacks Top Creators Use on YouTube.md",
+        "quote": "the \"after\" image is on the right"
+      }
+    ]
+  },
+  {
+    "id": "half-test",
+    "kind": "fact",
+    "question": "What is the 50% test for thumbnails?",
+    "facts": [
+      {
+        "fact": "cover the bottom half",
+        "match": [
+          "\\bcover",
+          "bottom half"
+        ],
+        "doc": "give me 9 minutes, I’ll make your thumbnails 81% better.md",
+        "quote": "cover the bottom half"
+      },
+      {
+        "fact": "see if the top half still works",
+        "match": [
+          "\\btop\\b|enough visible|still enough"
+        ],
+        "doc": "give me 9 minutes, I’ll make your thumbnails 81% better.md",
+        "quote": "If the top half doesn't give a clear idea of the video"
+      }
+    ]
+  },
+  {
+    "id": "plugin-version",
+    "kind": "fact",
+    "question": "Which version of Hermes does the Advanced Delegation plugin need?",
+    "facts": [
+      {
+        "fact": "22.5",
+        "match": [
+          "22\\.5"
+        ],
+        "doc": "Hermes model routing and delegation.md",
+        "quote": "you need to have Hermes 22.5"
+      }
+    ]
+  },
+  {
+    "id": "run-times",
+    "kind": "fact",
+    "question": "In the Hermes delegation video's test, how long did the fast, balanced and deep models each take?",
+    "facts": [
+      {
+        "fact": "fast: about 16 minutes",
+        "match": [
+          "(?<![:\\d.])16(?:\\.1)?(?![:\\d])"
+        ],
+        "doc": "Hermes model routing and delegation.md",
+        "quote": "The Fast model (Gemma) took ~16 minutes",
+        "answer": [
+          "(?:fast|gemma)(?:(?!balanced|deep).)*(?<![:\\d.])16(?:\\.1)?(?![:\\d])|fast.*balanced.*deep.*(?<![:\\d.])16(?:\\.1)?(?![:\\d]).*(?<![:\\d.])19(?:\\.1)?(?![:\\d]).*(?<![:\\d.])(?:2|two)[ -]min"
+        ]
+      },
+      {
+        "fact": "balanced: about 19 minutes",
+        "match": [
+          "(?<![:\\d.])19(?:\\.1)?(?![:\\d])"
+        ],
+        "doc": "Hermes model routing and delegation.md",
+        "quote": "Balanced (Quen 3.8) took ~19 minutes",
+        "answer": [
+          "(?:balanced|quen)(?:(?!fast|deep).)*(?<![:\\d.])19(?:\\.1)?(?![:\\d])|fast.*balanced.*deep.*(?<![:\\d.])16(?:\\.1)?(?![:\\d]).*(?<![:\\d.])19(?:\\.1)?(?![:\\d]).*(?<![:\\d.])(?:2|two)[ -]min"
+        ]
+      },
+      {
+        "fact": "deep: about 2 minutes",
+        "match": [
+          "(?<![:\\d.])(?:2|two)[ -]min"
+        ],
+        "doc": "Hermes model routing and delegation.md",
+        "quote": "Deep (GPT-4o) took ~2 minutes",
+        "answer": [
+          "(?:deep|gpt)(?:(?!fast|balanced).)*(?<![:\\d.])(?:2|two)[ -]min|fast.*balanced.*deep.*(?<![:\\d.])16(?:\\.1)?(?![:\\d]).*(?<![:\\d.])19(?:\\.1)?(?![:\\d]).*(?<![:\\d.])(?:2|two)[ -]min"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rsi-criteria",
+    "kind": "fact",
+    "question": "What three things make a use case a good fit for a self-improving agent?",
+    "facts": [
+      {
+        "fact": "cheap to score",
+        "match": [
+          "cheap",
+          "scor"
+        ],
+        "doc": "Self-improving AI agents (memory, skills, evals).md",
+        "quote": "1) Cheap scoring"
+      },
+      {
+        "fact": "mistakes are easy to catch",
+        "match": [
+          "mistake",
+          "catch|caught"
+        ],
+        "doc": "Self-improving AI agents (memory, skills, evals).md",
+        "quote": "2) Easy-to-catch mistakes"
+      },
+      {
+        "fact": "it repeats often",
+        "match": [
+          "repe(?:ti|at)"
+        ],
+        "doc": "Self-improving AI agents (memory, skills, evals).md",
+        "quote": "3) High repetition"
+      }
+    ]
+  },
+  {
+    "id": "settimeout",
+    "kind": "fact",
+    "question": "In Lauren Tan's talk, how many copies did one setTimeout quick fix turn into, and how fast?",
+    "facts": [
+      {
+        "fact": "183 copies",
+        "match": [
+          "\\b183\\b"
+        ],
+        "doc": "AI agents, niches and video tips (6 shorts).md",
+        "quote": "became 183 in five weeks"
+      },
+      {
+        "fact": "in five weeks",
+        "match": [
+          "\\b(?:five|5)[ -]weeks?"
+        ],
+        "doc": "AI agents, niches and video tips (6 shorts).md",
+        "quote": "became 183 in five weeks"
+      }
+    ]
+  },
+  {
+    "id": "repeated-mistake",
+    "kind": "fact",
+    "question": "According to Lauren Tan's talk, what should you do when an agent keeps repeating a mistake?",
+    "facts": [
+      {
+        "fact": "turn the correction into an automatic check, such as a lint rule",
+        "match": [
+          "lint|check that|automatic check|\\*\\*fails\\*\\*"
+        ],
+        "doc": "AI agents, niches and video tips (6 shorts).md",
+        "quote": "Turn the correction into a check that **fails**"
+      },
+      {
+        "fact": "instead of adding a line to CLAUDE.md",
+        "match": [
+          "claude\\.md"
+        ],
+        "doc": "AI agents, niches and video tips (6 shorts).md",
+        "quote": "don't add another line to CLAUDE.md"
+      }
+    ]
+  },
+  {
+    "id": "openverse",
+    "kind": "fact",
+    "question": "How many free audio files does Openverse search, and does it need a key?",
+    "facts": [
+      {
+        "fact": "over 5 million",
+        "match": [
+          "\\b(?:5|five) million"
+        ],
+        "doc": "Claude sound, Obsidian and viral tools (6 shorts).md",
+        "quote": "Search over 5 million free audio files, no key needed"
+      },
+      {
+        "fact": "no key needed",
+        "match": [
+          "no (?:\\w+ )?key|without (?:a |an |needing |requiring )*(?:\\w+ )?key|not (?:need|require)[^.]{0,20}key|key is not|keyless"
+        ],
+        "doc": "Claude sound, Obsidian and viral tools (6 shorts).md",
+        "quote": "no key needed"
+      }
+    ]
+  },
+  {
+    "id": "motion-guide",
+    "kind": "fact",
+    "question": "What licence does the C++ Motion Guide have, and what graphics hardware does it need?",
+    "facts": [
+      {
+        "fact": "MIT licence",
+        "match": [
+          "\\bMIT\\b"
+        ],
+        "doc": "C++ previs workflow for AI video (Chase AI).md",
+        "quote": "MIT license, free, no API key"
+      },
+      {
+        "fact": "a Direct3D 11 graphics card",
+        "match": [
+          "direct3d 11|direct3d11|d3d11"
+        ],
+        "doc": "C++ previs workflow for AI video (Chase AI).md",
+        "quote": "Windows x64 with a Direct3D 11 GPU"
+      }
+    ]
+  },
+  {
+    "id": "lighting",
+    "kind": "fact",
+    "question": "What three things should you describe about the lighting in a prompt for a realistic AI video?",
+    "facts": [
+      {
+        "fact": "where the light comes from",
+        "match": [
+          "where the light|light (?:source|comes from)|direction|origin"
+        ],
+        "doc": "AI agents, niches and video tips (6 shorts).md",
+        "quote": "where the light comes from"
+      },
+      {
+        "fact": "how soft it is",
+        "match": [
+          "\\bsoft"
+        ],
+        "doc": "AI agents, niches and video tips (6 shorts).md",
+        "quote": "how soft it is"
+      },
+      {
+        "fact": "how it reflects off surfaces",
+        "match": [
+          "reflect"
+        ],
+        "doc": "AI agents, niches and video tips (6 shorts).md",
+        "quote": "how it reflects off different surfaces"
+      }
+    ]
+  },
+  {
+    "id": "claude-watch",
+    "kind": "fact",
+    "question": "What does the GitHub repo NirDiamant/claude-watch really do?",
+    "facts": [
+      {
+        "fact": "it's a dashboard that monitors Claude Code",
+        "match": [
+          "monitor",
+          "dashboard"
+        ],
+        "doc": "Teach Claude from YouTube + agents in Obsidian (2 shorts).md",
+        "quote": "is a dashboard for monitoring Claude Code"
+      },
+      {
+        "fact": "it doesn't watch videos",
+        "match": [
+          "(?:doesn['’]t|does not|not)[^.]{0,40}(?:watch|pull|video|youtube)"
+        ],
+        "doc": "Teach Claude from YouTube + agents in Obsidian (2 shorts).md",
+        "quote": "It doesn't watch videos"
+      }
+    ]
+  },
+  {
+    "id": "outlier-score",
+    "kind": "several",
+    "question": "How is a video's outlier score worked out, and what score counts as an outlier?",
+    "facts": [
+      {
+        "fact": "views divided by the channel's median views",
+        "match": [
+          "view",
+          "median"
+        ],
+        "doc": "AI content team workflow (10 agents).md",
+        "quote": "video views ÷ the channel's median views"
+      },
+      {
+        "fact": "above about 3x",
+        "match": [
+          "\\b3(?:\\.0)?\\s*(?:x|×|times)|three times"
+        ],
+        "doc": "AI content team workflow (10 agents).md",
+        "quote": "Above about 3x counts as an outlier"
+      }
+    ]
+  },
+  {
+    "id": "winning-edit",
+    "kind": "several",
+    "question": "In the AI content team workflow, which of the five edit styles won, and how did it do compared with usual?",
+    "facts": [
+      {
+        "fact": "Collage won",
+        "match": [
+          "collage"
+        ],
+        "doc": "AI agents, niches and video tips (6 shorts).md",
+        "quote": "Collage won"
+      },
+      {
+        "fact": "50,710 views, or 2.55x the usual",
+        "match": [
+          "50,?710|2\\.55"
+        ],
+        "doc": "AI agents, niches and video tips (6 shorts).md",
+        "quote": "50,710 views against a usual 19,852 (2.55x)"
+      }
+    ]
+  },
+  {
+    "id": "math-and-beats",
+    "kind": "several",
+    "question": "Which tool is for math animations, and which tool finds the beats in music?",
+    "facts": [
+      {
+        "fact": "Manim for math animations",
+        "match": [
+          "manim"
+        ],
+        "doc": "AI agent 3D and animation tools (2 shorts).md",
+        "quote": "Math animations (moving equations and graphs)",
+        "answer": [
+          "manim(?:(?!librosa).)*(?:math|equation)|(?:math|equation)(?:(?!beat|librosa).)*manim"
+        ]
+      },
+      {
+        "fact": "librosa for beats",
+        "match": [
+          "librosa"
+        ],
+        "doc": "Claude sound, Obsidian and viral tools (6 shorts).md",
+        "quote": "Finds the beats in music",
+        "answer": [
+          "librosa(?:(?!manim).)*(?:beat|music|audio)|(?:beat|music|audio)(?:(?!math|manim).)*librosa"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tv-viewers",
+    "kind": "several",
+    "question": "What do the two thumbnail videos say about how many people watch YouTube on TV?",
+    "facts": [
+      {
+        "fact": "45% of viewing is on TV",
+        "match": [
+          "45\\s*(?:%|percent)"
+        ],
+        "doc": "11 Thumbnail Design Hacks Top Creators Use on YouTube.md",
+        "quote": "45% of YouTube viewership happens on TV"
+      },
+      {
+        "fact": "TV has passed mobile in the US",
+        "match": [
+          "surpass|overtak|passed|exceed|more than mobile",
+          "mobile"
+        ],
+        "doc": "give me 9 minutes, I’ll make your thumbnails 81% better.md",
+        "quote": "TV has actually surpassed mobile"
+      }
+    ]
+  },
+  {
+    "id": "bottom-half-trap",
+    "kind": "wrong premise",
+    "question": "Why does Aprilynne Alter say the most important part of a thumbnail should go in the bottom half?",
+    "facts": [
+      {
+        "fact": "it should go at the top, not the bottom",
+        "match": [
+          "\\b(?:mov|put|plac|text|key|important|visible)",
+          "\\btop\\b"
+        ],
+        "doc": "give me 9 minutes, I’ll make your thumbnails 81% better.md",
+        "quote": "move key elements to the top"
+      }
+    ]
+  },
+  {
+    "id": "tubebuddy-price",
+    "kind": "not in notes",
+    "question": "How much does TubeBuddy's paid plan cost per month?",
+    "facts": [],
+    "forbidden": [
+      "\\$\\s?\\d",
+      "\\b\\d+(?:\\.\\d+)?\\s?(?:dollars|usd|per month|a month)"
+    ]
+  },
+  {
+    "id": "harvey-price",
+    "kind": "not in notes",
+    "question": "How much does the legal AI company Harvey charge per user?",
+    "facts": [],
+    "forbidden": [
+      "\\$\\s?\\d",
+      "\\b\\d+(?:\\.\\d+)?\\s?(?:dollars|usd|per month|a month)"
+    ]
+  },
+  {
+    "id": "workflow-build-time",
+    "kind": "not in notes",
+    "question": "How long did it take the creator to build the 10-agent content workflow?",
+    "facts": [],
+    "forbidden": [
+      "\\b(?:\\d+|one|two|three|four|five|six|several|a few) (?:days?|weeks?|months?|years?)\\b"
+    ]
+  }
+]

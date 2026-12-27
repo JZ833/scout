@@ -8,3 +8,8 @@ data/chroma/
 # Your own documents stay on this PC; only the sample is tracked
 data/docs/*
 !data/docs/rag-intro.md
+
+# Accuracy test: my documents, their index, and full results stay private
+evals/corpus/
+evals/index/
+evals/results/
