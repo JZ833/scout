@@ -1,0 +1,55 @@
+from app.claims import parse_citations, split_claims
+
+
+def texts(report):
+    return [c.text for c in split_claims(report)]
+
+
+def test_parse_citations_forms_and_repeats():
+    assert parse_citations("A [2] and [1, 3] and [2].") == [2, 1, 3]
+    assert parse_citations("Nothing here, not even [a] or (1).") == []
+
+
+def test_each_sentence_is_a_claim_with_its_own_citations():
+    claims = split_claims("Cats sleep a lot [1]. Dogs bark [2][3].")
+    assert [c.citations for c in claims] == [[1], [2, 3]]
+
+
+def test_citation_after_the_full_stop_stays_with_its_sentence():
+    claims = split_claims("Cats sleep a lot. [1] Dogs bark. [2]")
+    assert [c.citations for c in claims] == [[1], [2]]
+
+
+def test_headings_leadins_and_gaps_are_not_claims():
+    report = "# Title\n\nThere are two stages:\n\nThe sources don't cover the price.\nThe sources do not cover cost."
+    assert split_claims(report) == []
+
+
+def test_bullets_are_claims_without_their_markers():
+    assert texts("- First point [1].\n2. Second point [2].") == ["First point [1].", "Second point [2]."]
+
+
+def test_abbreviations_and_decimals_do_not_split_sentences():
+    assert len(texts("Some tools, e.g. Chroma, store vectors [1].")) == 1
+    assert len(texts("It took 3.5 seconds [1].")) == 1
+
+
+def test_uncited_sentence_is_kept_so_it_can_be_flagged():
+    assert split_claims("This has no source.")[0].citations == []
+
+
+def test_a_claim_hidden_behind_a_gap_is_still_checked():
+    report = "The sources don't cover pricing, but RAG was invented in 1990 by NASA."
+    assert [c.citations for c in split_claims(report)] == [[]]
+
+
+def test_citation_ranges():
+    assert parse_citations("A [1-3], B [5, 7–8].") == [1, 2, 3, 5, 7, 8]
+
+
+def test_names_and_countries_do_not_split_sentences():
+    assert len(texts("According to Smith et al. (2024), the U.S. market grew [1].")) == 1
+
+
+def test_a_bare_source_list_is_not_a_claim():
+    assert split_claims("Sources: [1], [2]") == []

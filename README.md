@@ -2,7 +2,7 @@
 
 A local research assistant: load documents, ask questions, get answers with citations. Everything runs on your own machine through [Ollama](https://ollama.com), and no data leaves the computer.
 
-**Status:** Week 1 of 4. Retrieval-augmented question answering is working. Multi-agent research (planner, researcher, writer, checker), the evaluation suite, and the web UI come next.
+**Status:** Week 2 of 4. Question answering and the four-agent research pipeline are built. The pipeline is tested with a scripted stand-in for the model and has not been measured with a real one yet. The evaluation suite and the web UI come next.
 
 ## How it works
 
@@ -11,13 +11,29 @@ INGEST   data/docs/*.pdf|md|txt ──► split into chunks ──► embed (Oll
 ASK      question ──► embed ──► top-k similar chunks ──► chat model answers, citing [1] [2] ...
 ```
 
+```
+RESEARCH question ──► Planner ──► Researcher ──► Writer ──► Checker ──► report + a verdict per claim
+                                                   ▲           │
+                                                   └─ fix once ┘
+```
+
+- **Planner** splits the question into sub-questions.
+- **Researcher** searches the documents for each one and numbers the passages. It uses no chat model.
+- **Writer** drafts a report that cites those numbers.
+- **Checker** compares every claim with the sources it cites. Missing or made-up citations are caught by plain code; the model only judges whether a source supports a claim. A check that fails to run is reported as `unchecked`, never as a pass.
+
+If the checker finds problems, the writer gets one chance to fix them, and the new version is kept only if more of its claims hold up.
+
 | File | Role |
 |---|---|
+| `app/agents.py` | The four agents |
+| `app/research.py` | Runs the agents in order, with the single fix step |
+| `app/claims.py` | Splits a report into claims and reads their citations |
 | `app/config.py` | Settings from environment variables |
 | `app/chunking.py` | Reads documents and splits them into overlapping chunks |
 | `app/llm.py` | Minimal client for Ollama's `/api/embed` and `/api/chat` |
 | `app/store.py` | Stores and searches embeddings in Chroma |
-| `app/main.py` | FastAPI endpoints: `/health`, `/ingest`, `/upload`, `/ask` |
+| `app/main.py` | FastAPI endpoints: `/health`, `/ingest`, `/upload`, `/ask`, `/research` |
 
 ## Run it (Windows, no Docker)
 
@@ -48,9 +64,11 @@ docker compose exec ollama ollama pull nomic-embed-text
 pytest -q
 ```
 
+The tests never call Ollama, so they need no graphics card.
+
 ## Roadmap
 
 - [x] Week 1: ingestion, vector search, cited answers, FastAPI, Docker
-- [ ] Week 2: planner, researcher, writer, and checker agents
+- [x] Week 2: planner, researcher, writer, and checker agents
 - [ ] Week 3: evaluation set and citation-accuracy metrics
 - [ ] Week 4: TypeScript/React UI with live agent progress, demo video

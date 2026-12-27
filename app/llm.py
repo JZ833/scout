@@ -7,6 +7,8 @@ We call two endpoints:
 Talking to the HTTP API directly (instead of a wrapper library) keeps it
 obvious what is happening, which is easier to explain in an interview.
 """
+import json
+
 import httpx
 
 from . import config
@@ -26,28 +28,41 @@ def embed(texts: list[str]) -> list[list[float]]:
     return resp.json()["embeddings"]
 
 
-def chat(messages: list[dict], temperature: float = 0.2) -> str:
+def chat(messages: list[dict], temperature: float = 0.2, schema: dict | None = None) -> str:
     """Send a conversation to the chat model and return its reply text.
 
     messages looks like: [{"role": "system", "content": "..."},
                           {"role": "user", "content": "..."}]
     A low temperature keeps answers focused on the provided sources.
+    schema is an optional JSON schema that Ollama forces the reply to follow.
     """
-    resp = httpx.post(
-        f"{config.OLLAMA_URL}/api/chat",
-        json={
-            "model": config.CHAT_MODEL,
-            "messages": messages,
-            "stream": False,
-            # Reasoning models (e.g. Qwen 3.x) "think" before answering, which
-            # is slow on a laptop. Retrieval answers rarely need it.
-            "think": config.THINK,
-            "options": {"temperature": temperature},
-        },
-        timeout=_TIMEOUT,
-    )
+    body = {
+        "model": config.CHAT_MODEL,
+        "messages": messages,
+        "stream": False,
+        # Reasoning models (e.g. Qwen 3.x) "think" before answering, which
+        # is slow on a laptop. Retrieval answers rarely need it.
+        "think": config.THINK,
+        "options": {"temperature": temperature, "num_ctx": config.NUM_CTX},
+    }
+    if schema is not None:
+        body["format"] = schema
+    resp = httpx.post(f"{config.OLLAMA_URL}/api/chat", json=body, timeout=_TIMEOUT)
     resp.raise_for_status()
     return resp.json()["message"]["content"]
+
+
+def chat_json(messages: list[dict], schema: dict) -> dict | None:
+    """Like chat(), but return parsed JSON, or None if the reply isn't usable.
+
+    Even with a schema a reply can be cut off halfway, so callers must decide
+    what to do with None instead of assuming the model behaved.
+    """
+    try:
+        data = json.loads(chat(messages, temperature=0, schema=schema))
+    except json.JSONDecodeError:
+        return None
+    return data if isinstance(data, dict) else None
 
 
 def is_up() -> bool:

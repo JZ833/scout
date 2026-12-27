@@ -1,17 +1,19 @@
-"""Scout API (Week 1): ingest documents, then ask questions with citations.
+"""Scout API: ingest documents, ask questions, and run cited research reports.
 
 Run:  uvicorn app.main:app --reload
 Docs: http://localhost:8000/docs  (FastAPI builds this page for you)
 """
 import shutil
 
-from fastapi import FastAPI, HTTPException, UploadFile
+import httpx
+from fastapi import FastAPI, HTTPException, Request, UploadFile
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
-from . import config, llm, store
+from . import config, llm, research, store
 from .chunking import SUPPORTED
 
-app = FastAPI(title="Scout", description="Local research assistant", version="0.1.0")
+app = FastAPI(title="Scout", description="Local research assistant", version="0.2.0")
 
 SYSTEM_PROMPT = """You answer questions using ONLY the numbered sources provided.
 Rules:
@@ -36,6 +38,43 @@ class Source(BaseModel):
 class AskResponse(BaseModel):
     answer: str
     sources: list[Source]
+
+
+class ResearchRequest(BaseModel):
+    question: str = Field(min_length=3, examples=["How does RAG work, and how does it fail?"])
+
+
+class ResearchSource(BaseModel):
+    n: int
+    id: str
+    source: str
+    text: str
+    questions: list[str]
+
+
+class ClaimVerdict(BaseModel):
+    claim: str
+    citations: list[int]
+    status: str
+    reason: str
+
+
+class ResearchResponse(BaseModel):
+    question: str
+    sub_questions: list[str]
+    report: str
+    verdicts: list[ClaimVerdict]
+    sources: list[ResearchSource]
+    revised: bool
+    supported_share: float | None        # null when the report makes no claims
+    draft_supported_share: float | None
+
+
+@app.exception_handler(httpx.HTTPError)
+def ollama_error(request: Request, exc: httpx.HTTPError):
+    """Say what is wrong instead of returning a bare 500."""
+    return JSONResponse(status_code=503, content={
+        "detail": f"Ollama call failed ({type(exc).__name__}). Is it running, with both models pulled?"})
 
 
 @app.get("/health")
@@ -80,4 +119,27 @@ def ask(req: AskRequest):
     return AskResponse(
         answer=answer,
         sources=[Source(n=i, **h) for i, h in enumerate(hits, 1)],
+    )
+
+
+def _rounded(share: float | None) -> float | None:
+    return None if share is None else round(share, 3)
+
+
+@app.post("/research", response_model=ResearchResponse)
+def run_research(req: ResearchRequest):
+    """Plan, research, write, and fact-check a report. Slow: many model calls."""
+    try:
+        result = research.run(req.question)
+    except research.NoDocuments:
+        raise HTTPException(404, "No documents indexed yet. POST /ingest first.")
+    return ResearchResponse(
+        question=result.question,
+        sub_questions=result.sub_questions,
+        report=result.report,
+        verdicts=[ClaimVerdict(**vars(v)) for v in result.verdicts],
+        sources=[ResearchSource(**vars(s)) for s in result.sources],
+        revised=result.revised,
+        supported_share=_rounded(research.supported_share(result.verdicts)),
+        draft_supported_share=_rounded(research.supported_share(result.draft_verdicts)),
     )

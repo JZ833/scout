@@ -1,0 +1,122 @@
+"""The whole pipeline and the API, with a real vector database.
+
+Only Ollama is replaced. Embeddings are simple word counts, which is enough
+for Chroma to find the passage that shares words with the question.
+"""
+import json
+import re
+import zlib
+
+import httpx
+import pytest
+from fastapi.testclient import TestClient
+
+from app import config, llm, research, store
+from app.main import app
+
+GOOD = "Cats sleep 15 hours a day [1]."
+BAD = "Cats sleep 99 hours a day [1]."
+
+
+def fake_embed(texts):
+    vectors = []
+    for text in texts:
+        v = [0.001] * 256
+        for word in re.findall(r"[a-z0-9]+", text.lower()):
+            v[zlib.crc32(word.encode()) % 256] += 1
+        vectors.append(v)
+    return vectors
+
+
+class FakeModel:
+    """Plays all the chat roles. Claims containing "99" are judged false."""
+
+    def __init__(self, draft, rewrite=""):
+        self.draft, self.rewrite, self.rewrites = draft, rewrite, 0
+
+    def __call__(self, messages, temperature=0.2, schema=None):
+        task = messages[-1]["content"]
+        properties = (schema or {}).get("properties", {})
+        if "sub_questions" in properties:
+            return json.dumps({"sub_questions": ["How long do cats sleep?", "Why do dogs bark?"]})
+        if "supported" in properties:
+            claim = task.split("Claim: ")[-1]
+            return json.dumps({"reason": "Checked.", "supported": "99" not in claim})
+        if "Your draft:" in task:
+            self.rewrites += 1
+            return self.rewrite
+        return self.draft
+
+
+@pytest.fixture
+def client(monkeypatch, tmp_path):
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    (docs / "cats.md").write_text("Cats sleep 15 hours a day.", encoding="utf-8")
+    (docs / "dogs.md").write_text("Dogs bark at strangers.", encoding="utf-8")
+    monkeypatch.setattr(config, "DOCS_DIR", docs)
+    monkeypatch.setattr(config, "CHROMA_DIR", tmp_path / "chroma")
+    monkeypatch.setattr(config, "RESEARCH_K", 1)
+    monkeypatch.setattr(store, "_client", None)
+    monkeypatch.setattr(llm, "embed", fake_embed)
+    return TestClient(app)
+
+
+def use(monkeypatch, *args):
+    model = FakeModel(*args)
+    monkeypatch.setattr(llm, "chat", model)
+    return model
+
+
+def test_clean_report_is_not_rewritten(client, monkeypatch):
+    model = use(monkeypatch, GOOD)
+    assert client.post("/ingest").json()["chunks"] == 2
+    body = client.post("/research", json={"question": "Tell me about pets"}).json()
+
+    assert [s["source"] for s in body["sources"]] == ["cats.md", "dogs.md"]
+    assert body["report"] == GOOD
+    assert body["supported_share"] == 1.0
+    assert body["revised"] is False and model.rewrites == 0
+
+
+def test_bad_claim_is_caught_and_fixed(client, monkeypatch):
+    model = use(monkeypatch, f"{GOOD} {BAD}", GOOD)
+    client.post("/ingest")
+    body = client.post("/research", json={"question": "Tell me about pets"}).json()
+
+    assert body["revised"] is True and model.rewrites == 1
+    assert (body["draft_supported_share"], body["supported_share"]) == (0.5, 1.0)
+    assert "99" not in body["report"]
+
+
+@pytest.mark.parametrize("rewrite", [BAD, "", "The sources don't cover this."])
+def test_worse_rewrite_is_thrown_away_but_problems_still_show(client, monkeypatch, rewrite):
+    model = use(monkeypatch, f"{GOOD} {BAD}", rewrite)
+    client.post("/ingest")
+    body = client.post("/research", json={"question": "Tell me about pets"}).json()
+
+    assert body["revised"] is False and model.rewrites == 1
+    assert [v["status"] for v in body["verdicts"]] == ["supported", "unsupported"]
+
+
+def test_admitting_a_gap_beats_a_report_that_is_all_wrong(client, monkeypatch):
+    use(monkeypatch, BAD, "The sources don't cover this.")
+    client.post("/ingest")
+    body = client.post("/research", json={"question": "Tell me about pets"}).json()
+
+    assert body["revised"] is True
+    assert body["supported_share"] is None  # no claims, which is not the same as 0%
+
+
+def test_no_documents_is_404(client, monkeypatch):
+    use(monkeypatch, GOOD)
+    assert client.post("/research", json={"question": "Anything?"}).status_code == 404
+
+
+def test_ollama_down_is_503_with_a_hint(client, monkeypatch):
+    def down(*args, **kwargs):
+        raise httpx.ConnectError("refused")
+    monkeypatch.setattr(llm, "chat", down)
+    response = client.post("/research", json={"question": "Anything?"})
+    assert response.status_code == 503
+    assert "Ollama" in response.json()["detail"]
