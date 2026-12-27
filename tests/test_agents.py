@@ -82,6 +82,13 @@ def test_checker_shows_the_model_only_the_cited_source(json_reply):
     assert "Cats sleep" in prompts[0] and "Dogs bark" not in prompts[0]
 
 
+def test_checker_hides_citation_marks_from_the_model(json_reply):
+    prompts = json_reply({"supported": True, "reason": "Stated."})
+    verdict = Checker().run("Cats sleep [1] and dogs bark [1, 2].", SOURCES)[0]
+    assert prompts[0].endswith("Claim: Cats sleep and dogs bark.")
+    assert verdict.claim == "Cats sleep [1] and dogs bark [1, 2]."  # the report keeps them
+
+
 def test_checker_reports_unsupported(json_reply):
     json_reply({"supported": False, "reason": "It says 15, not 20."})
     verdict = Checker().run("Cats sleep 20 hours a day [1].", SOURCES)[0]

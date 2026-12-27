@@ -1,3 +1,5 @@
+import pytest
+
 from app.claims import parse_citations, split_claims
 
 
@@ -53,3 +55,20 @@ def test_names_and_countries_do_not_split_sentences():
 
 def test_a_bare_source_list_is_not_a_claim():
     assert split_claims("Sources: [1], [2]") == []
+
+
+@pytest.mark.parametrize("heading", [
+    "**Performance During Tests**", "**Key Differences:**", "  __Route 1 (Fast)__  "])
+def test_bold_headings_are_not_claims(heading):
+    assert [c.text for c in split_claims(f"{heading}\nCats sleep [1].")] == ["Cats sleep [1]."]
+
+
+@pytest.mark.parametrize("claim", [
+    "**Cats sleep 15 hours a day.**",
+    "**Cats sleep 15 hours [1]**",
+    "**Cats** sleep 15 hours a day",
+    "**Cats sleep more than any other pet that people keep at home**",
+    "- **Paris**",
+    "**Cats** and **dogs**"])
+def test_bold_claims_are_still_checked(claim):
+    assert len(split_claims(claim)) == 1

@@ -15,6 +15,12 @@ _TRAILING = re.compile(rf"([.!?])((?:\s*\[{_NUMBERS}\])+)")
 
 _SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
 _BULLET = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+")
+
+# "**Performance**" alone on a line is a heading. Kept narrow so that a bold
+# claim is still checked: short, no closing punctuation, no citation.
+_BOLD_LINE = re.compile(r"(\*\*|__)(?!\s)([^*_]+)\1:?")
+_MAX_HEADING_WORDS = 8
+
 _ABBREVIATIONS = ("e.g.", "i.e.", "etc.", "vs.", "dr.", "mr.", "ms.", "mrs.", "fig.",
                   "al.", "u.s.", "u.k.")
 
@@ -40,6 +46,20 @@ def parse_citations(text: str) -> list[int]:
     return list(dict.fromkeys(numbers))
 
 
+def strip_citations(text: str) -> str:
+    """Return the text without its [n] marks: "Cats sleep [1]." -> "Cats sleep."."""
+    return re.sub(rf"\s*{_CITATION.pattern}", "", text).strip()
+
+
+def _is_heading(line: str) -> bool:
+    if line.startswith("#"):
+        return True
+    bold = _BOLD_LINE.fullmatch(line)
+    return (bool(bold) and not _CITATION.search(line)
+            and not bold[2].rstrip().endswith((".", "!", "?"))
+            and len(bold[2].split()) <= _MAX_HEADING_WORDS)
+
+
 def _is_gap(sentence: str) -> bool:
     return bool(_GAP.match(sentence)) and not _HIDDEN_CLAIM.search(sentence)
 
@@ -63,6 +83,8 @@ def split_claims(report: str) -> list[Claim]:
     """
     claims = []
     for line in report.splitlines():
+        if _is_heading(line.strip()):
+            continue
         line = _BULLET.sub("", line).strip()
         if not line or line.startswith("#"):
             continue
