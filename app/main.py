@@ -86,7 +86,7 @@ def health():
 
 @app.post("/ingest")
 def ingest():
-    """Index every .txt/.md/.pdf file in data/docs."""
+    """Make the index match the .txt/.md/.pdf files in data/docs."""
     config.DOCS_DIR.mkdir(parents=True, exist_ok=True)
     return store.ingest_folder(config.DOCS_DIR)
 

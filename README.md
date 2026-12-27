@@ -32,7 +32,7 @@ If the checker finds problems, the writer gets one chance to fix them, and the n
 | `app/config.py` | Settings from environment variables |
 | `app/chunking.py` | Reads documents and splits them into overlapping chunks |
 | `app/llm.py` | Minimal client for Ollama's `/api/embed` and `/api/chat` |
-| `app/store.py` | Stores and searches embeddings in Chroma |
+| `app/store.py` | Stores and searches embeddings in Chroma, and drops passages from deleted documents |
 | `app/main.py` | FastAPI endpoints: `/health`, `/ingest`, `/upload`, `/ask`, `/research` |
 
 ## Run it (Windows, no Docker)

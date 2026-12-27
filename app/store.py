@@ -6,6 +6,7 @@ Search:   question -> embedding -> Chroma finds the closest chunks
 "Closest" means smallest cosine distance between vectors: text with similar
 meaning ends up with vectors pointing in similar directions.
 """
+import threading
 from pathlib import Path
 
 import chromadb
@@ -14,6 +15,10 @@ from . import config, llm
 from .chunking import chunk_file, find_documents
 
 _client = None
+
+# Ingest removes whatever it didn't just index, so two at once could delete
+# each other's new passages.
+_ingest_lock = threading.Lock()
 
 
 def _collection():
@@ -27,16 +32,24 @@ def _collection():
 
 
 def ingest_folder(folder: Path, batch_size: int = 32) -> dict:
-    """Chunk, embed, and store every supported document in `folder`.
+    """Make the index match `folder`: add, update, and remove passages.
 
     Uses upsert with stable ids, so re-running ingest updates documents
-    instead of creating duplicates.
+    instead of creating duplicates. Passages from deleted or shortened
+    documents are removed at the end, once everything else has worked.
     """
+    with _ingest_lock:
+        return _ingest(folder, batch_size)
+
+
+def _ingest(folder: Path, batch_size: int) -> dict:
     col = _collection()
-    files = find_documents(folder)
-    total = 0
-    for path in files:
-        chunks = chunk_file(path, config.CHUNK_SIZE, config.CHUNK_OVERLAP)
+    names = []
+    current: set[str] = set()
+    for path in find_documents(folder):
+        name = path.relative_to(folder).as_posix()
+        names.append(name)
+        chunks = chunk_file(path, config.CHUNK_SIZE, config.CHUNK_OVERLAP, name)
         for i in range(0, len(chunks), batch_size):
             batch = chunks[i : i + batch_size]
             col.upsert(
@@ -45,8 +58,12 @@ def ingest_folder(folder: Path, batch_size: int = 32) -> dict:
                 embeddings=llm.embed([c.text for c in batch]),
                 metadatas=[{"source": c.source, "index": c.index} for c in batch],
             )
-        total += len(chunks)
-    return {"files": [p.name for p in files], "chunks": total}
+        current.update(c.id for c in chunks)
+
+    stale = [cid for cid in col.get(include=[])["ids"] if cid not in current]
+    for i in range(0, len(stale), 500):
+        col.delete(ids=stale[i : i + 500])
+    return {"files": names, "chunks": len(current), "removed": len(stale)}
 
 
 def search(question: str, k: int | None = None) -> list[dict]:
