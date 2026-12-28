@@ -13,7 +13,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from app import config, research, store
+from app import config, research, store, trace
 from app.chunking import find_documents, read_text
 
 from . import scoring
@@ -48,7 +48,8 @@ def check_key(questions: list[dict], corpus: Path) -> list[str]:
 def run_question(q: dict) -> dict:
     """Run the pipeline once, and score the report before and after the fix step."""
     start = time.time()
-    r = research.run(q["question"])
+    with trace.record() as calls:
+        r = research.run(q["question"])
     sources = {s.n: s.text for s in r.sources}
     return {
         "id": q["id"], "kind": q["kind"], "question": q["question"],
@@ -59,6 +60,7 @@ def run_question(q: dict) -> dict:
         "draft_verdicts": [vars(v) for v in r.draft_verdicts],
         "verdicts": [vars(v) for v in r.verdicts],
         "sources": [vars(s) for s in r.sources],
+        "calls": [vars(c) for c in calls],
     }
 
 
@@ -103,7 +105,8 @@ def main() -> None:
             f.flush()
             mark = "right" if results[-1]["score"]["correct"] else "WRONG"
             print(f"{i:2}/{len(questions)} {mark:5} {q['id']} ({results[-1]['seconds']:.0f}s)", flush=True)
-    print(f"\n{report_table(results)}\n\nDetails: {out}")
+    from .compare import step_table  # compare imports this module
+    print(f"\n{report_table(results)}\n\n{step_table(results)}\n\nDetails: {out}")
 
 
 if __name__ == "__main__":

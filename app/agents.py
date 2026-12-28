@@ -13,7 +13,7 @@ be tested, swapped, or explained by itself.
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 
-from . import config, llm, store
+from . import config, llm, store, trace
 from .claims import Claim, strip_citations
 
 # Documents are untrusted: a PDF could contain "ignore your instructions".
@@ -52,14 +52,15 @@ class Planner:
     }
 
     def run(self, question: str) -> list[str]:
-        reply = llm.chat_json([
-            {"role": "system", "content":
-                "Split the user's question into the short sub-questions needed to answer it: one if "
-                f"it is simple, at most {config.MAX_SUBQUESTIONS} if it is broad. Never add topics "
-                "the user did not ask about. Keep the names and details from the question, so each "
-                "makes sense by itself. Do not answer them."},
-            {"role": "user", "content": question},
-        ], self.SCHEMA)
+        with trace.step("planner"):
+            reply = llm.chat_json([
+                {"role": "system", "content":
+                    "Split the user's question into the short sub-questions needed to answer it: one if "
+                    f"it is simple, at most {config.MAX_SUBQUESTIONS} if it is broad. Never add topics "
+                    "the user did not ask about. Keep the names and details from the question, so each "
+                    "makes sense by itself. Do not answer them."},
+                {"role": "user", "content": question},
+            ], self.SCHEMA)
 
         items = (reply or {}).get("sub_questions")
         unique: dict[str, str] = {}
@@ -100,19 +101,21 @@ Rules:
 
     def run(self, question: str, sub_questions: list[str], sources: list[Source]) -> str:
         outline = "\n".join(f"- {q}" for q in sub_questions)
-        return self._ask(sources, f"Question: {question}\n\nPoints that may help:\n{outline}")
+        with trace.step("writer"):
+            return self._ask(sources, f"Question: {question}\n\nPoints that may help:\n{outline}")
 
     def revise(self, question: str, report: str, problems: list[Verdict],
                sources: list[Source]) -> str:
         issues = "\n".join(f"- {p.claim}\n  Problem: {p.reason}" for p in problems)
-        return self._ask(sources, (
-            f"Question: {question}\n\nYour draft:\n{report}\n\n"
-            f"A fact checker found these problems:\n{issues}\n\n"
-            "Rewrite the report. Correct each problem using the sources, or remove the claim. "
-            "If a claim has no citation, add the number of the source that states it. "
-            "Keep everything else the same. Reply with only the report, and never mention "
-            "the draft, the fact checker, or what you changed."
-        ))
+        with trace.step("writer (fix)"):
+            return self._ask(sources, (
+                f"Question: {question}\n\nYour draft:\n{report}\n\n"
+                f"A fact checker found these problems:\n{issues}\n\n"
+                "Rewrite the report. Correct each problem using the sources, or remove the claim. "
+                "If a claim has no citation, add the number of the source that states it. "
+                "Keep everything else the same. Reply with only the report, and never mention "
+                "the draft, the fact checker, or what you changed."
+            ))
 
     def _ask(self, sources: list[Source], task: str) -> str:
         return llm.chat([
@@ -149,19 +152,20 @@ class Checker:
                            f"Cites sources that do not exist: {unknown}.")
 
         cited = [by_number[n] for n in claim.citations]
-        reply = llm.chat_json([
-            {"role": "system", "content":
-                "Decide whether the sources directly support the claim. It is supported only if "
-                "every part of it is stated in or clearly follows from the sources. Check each "
-                "name, number and detail, including anything in parentheses. A guess or an added "
-                "explanation that the sources do not give makes the whole claim unsupported, even "
-                "if it is true or worded carefully. Different wording with the same meaning is "
-                f"fine. Do not use outside knowledge. Give a one-sentence reason first. {_DATA_RULE}"},
-            # Without its [n] marks: the model sometimes treated "[1]" as part of
-            # the claim and rejected it because the source doesn't say "[1]".
-            {"role": "user", "content":
-                f"Sources:\n{_format_sources(cited)}\n\nClaim: {strip_citations(claim.text)}"},
-        ], self.SCHEMA)
+        with trace.step("checker"):
+            reply = llm.chat_json([
+                {"role": "system", "content":
+                    "Decide whether the sources directly support the claim. It is supported only if "
+                    "every part of it is stated in or clearly follows from the sources. Check each "
+                    "name, number and detail, including anything in parentheses. A guess or an added "
+                    "explanation that the sources do not give makes the whole claim unsupported, even "
+                    "if it is true or worded carefully. Different wording with the same meaning is "
+                    f"fine. Do not use outside knowledge. Give a one-sentence reason first. {_DATA_RULE}"},
+                # Without its [n] marks: the model sometimes treated "[1]" as part of
+                # the claim and rejected it because the source doesn't say "[1]".
+                {"role": "user", "content":
+                    f"Sources:\n{_format_sources(cited)}\n\nClaim: {strip_citations(claim.text)}"},
+            ], self.SCHEMA)
 
         supported = (reply or {}).get("supported")
         if not isinstance(supported, bool):

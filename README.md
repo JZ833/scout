@@ -36,6 +36,7 @@ The page shows this live. `POST /research/stream` sends one line of JSON after e
 | `app/agents.py` | The four agents |
 | `app/research.py` | Runs the agents in order, with the single fix step, and yields an event after each |
 | `app/claims.py` | Splits a report into claims and reads their citations |
+| `app/trace.py` | Records the time and tokens of each agent's model calls during a test |
 | `app/config.py` | Settings from environment variables |
 | `app/chunking.py` | Reads documents and splits them into overlapping chunks |
 | `app/llm.py` | Minimal client for Ollama's `/api/embed` and `/api/chat` |
@@ -82,7 +83,9 @@ The tests never call Ollama, so they need no graphics card.
 
 ```powershell
 python -m evals.run --check   # check the answer key only, no graphics card needed
-python -m evals.run           # the full test
+python -m evals.run           # the full test, with time and tokens per agent
+python -m evals.compare       # the two newest full tests, question by question
+python -m evals.check_checker # test the fact checker itself
 ```
 
 20 questions with known answers: 12 single facts, 4 with several parts, 1 with a wrong premise, and 3 whose answer isn't in the documents. Scoring is plain text matching (`evals/scoring.py`), so the model never grades itself. Each report is scored twice, before and after the checker. Every expected fact has a word-for-word quote that must exist in the documents. The documents are private and not in the repository.
@@ -107,6 +110,29 @@ How to read this:
 - The checker's effect is unproven: it gained one question in the first run (17 to 18) and none in the second, where the drafts were already right.
 - The first automatic score was 17/20. Reading every report showed one answer was right but worded differently from the key, so the key was corrected and the saved reports were scored again.
 - `nomic-embed-text` recommends task labels (`search_query:` and `search_document:`). They made no clear difference here, so they are not used.
+
+### Did a change break something?
+
+`evals.compare` scores two saved runs again with the current answer key and lists every question that broke, got fixed, or lost its correct source. The total alone can hide damage: 18 of 20 before and after may be two different eighteens. It exits with an error if a question that was right is now wrong, so a script can stop on it.
+
+### Who checks the checker?
+
+`evals/planted_claims.json` has 40 claims with a known verdict, 20 true and 20 false. The checker judges each against the real passage. The two halves are reported separately, because a checker that approves everything would still get 50% overall.
+
+Result on 2026-12-27: 20 of 20 false claims caught, 19 of 20 true claims accepted. The one mistake: it rejected "35 days" where the source says "five weeks". In the first run it also rejected a claim about TV and mobile viewing. The passage itself calls that a generalization, so the label was debatable and the claim was replaced. With 20 claims per half, 20 of 20 still allows a real miss rate of up to about 16%.
+
+### Where the time goes
+
+One full test on 2026-12-27 (20 questions, 71 s):
+
+| Agent | Calls | Seconds | Tokens in | Tokens out |
+|---|---|---|---|---|
+| planner | 20 | 10 | 1,913 | 940 |
+| writer | 20 | 21 | 41,824 | 1,514 |
+| checker | 52 | 34 | 28,216 | 2,857 |
+| writer (fix) | 4 | 5 | 9,200 | 429 |
+
+The checker takes about half of the model time, and in this run it changed no score: the first drafts were already right.
 
 ## Privacy
 

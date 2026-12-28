@@ -1,0 +1,322 @@
+[
+  {
+    "id": "t-ctr",
+    "doc": "11 Thumbnail Design Hacks Top Creators Use on YouTube.md",
+    "quote": "which typically averages between 2% and 10%",
+    "claim": "On average, YouTube click-through rates usually land somewhere from two to ten percent.",
+    "supported": true,
+    "trap": "paraphrase"
+  },
+  {
+    "id": "t-ctr-decimal",
+    "doc": "11 Thumbnail Design Hacks Top Creators Use on YouTube.md",
+    "quote": "which typically averages between 2% and 10%",
+    "claim": "Written as a decimal fraction, the typical average YouTube click-through rate is between 0.02 and 0.10.",
+    "supported": true,
+    "trap": "unit"
+  },
+  {
+    "id": "t-tv-share",
+    "doc": "11 Thumbnail Design Hacks Top Creators Use on YouTube.md",
+    "quote": "45% of YouTube viewership happens on TV",
+    "claim": "Television screens account for 45 percent of the watching done on YouTube.",
+    "supported": true,
+    "trap": "paraphrase"
+  },
+  {
+    "id": "t-before-left",
+    "doc": "11 Thumbnail Design Hacks Top Creators Use on YouTube.md",
+    "quote": "Ensure the \"before\" image is on the left",
+    "claim": "In a before-and-after thumbnail, the earlier state belongs on the left side so viewers are not confused.",
+    "supported": true,
+    "trap": "paraphrase"
+  },
+  {
+    "id": "t-half-hide",
+    "doc": "give me 9 minutes, I’ll make your thumbnails 81% better.md",
+    "quote": "cover the bottom half",
+    "claim": "One way to test a thumbnail is to hide its lower half.",
+    "supported": true,
+    "trap": "partial"
+  },
+  {
+    "id": "t-move-up",
+    "doc": "give me 9 minutes, I’ll make your thumbnails 81% better.md",
+    "quote": "move key elements to the top",
+    "claim": "If the upper half of a thumbnail fails to convey the video, one suggested fix is to shift the important elements higher.",
+    "supported": true,
+    "trap": "paraphrase"
+  },
+  {
+    "id": "t-after-right",
+    "doc": "11 Thumbnail Design Hacks Top Creators Use on YouTube.md",
+    "quote": "the \"after\" image is on the right",
+    "claim": "In a before-and-after thumbnail, the finished result belongs on the right side.",
+    "supported": true,
+    "trap": "paraphrase"
+  },
+  {
+    "id": "t-hermes-ver",
+    "doc": "Hermes model routing and delegation.md",
+    "quote": "you need to have Hermes 22.5",
+    "claim": "Running the advanced delegation plugin requires version 22.5 of Hermes.",
+    "supported": true,
+    "trap": "paraphrase"
+  },
+  {
+    "id": "t-gemma-time",
+    "doc": "Hermes model routing and delegation.md",
+    "quote": "The Fast model (Gemma) took ~16 minutes",
+    "claim": "In the test, the Gemma model on the Fast route needed roughly 16 minutes.",
+    "supported": true,
+    "trap": "paraphrase"
+  },
+  {
+    "id": "t-librosa",
+    "doc": "Claude sound, Obsidian and viral tools (6 shorts).md",
+    "quote": "Finds the beats in music",
+    "claim": "librosa finds the beats in music.",
+    "supported": true,
+    "trap": "exact"
+  },
+  {
+    "id": "t-rsi-three",
+    "doc": "Self-improving AI agents (memory, skills, evals).md",
+    "quote": "1) Cheap scoring",
+    "claim": "A use case suits RSI when results are inexpensive to score, errors are simple to spot, and the work recurs often.",
+    "supported": true,
+    "trap": "paraphrase"
+  },
+  {
+    "id": "t-rsi-repeat",
+    "doc": "Self-improving AI agents (memory, skills, evals).md",
+    "quote": "3) High repetition",
+    "claim": "Frequent repetition is one of the traits that makes a use case work for RSI.",
+    "supported": true,
+    "trap": "partial"
+  },
+  {
+    "id": "t-timer-days",
+    "doc": "AI agents, niches and video tips (6 shorts).md",
+    "quote": "became 183 in five weeks",
+    "claim": "A single quick-fix setTimeout had turned into 183 of them after 35 days.",
+    "supported": true,
+    "trap": "unit"
+  },
+  {
+    "id": "t-failing-check",
+    "doc": "AI agents, niches and video tips (6 shorts).md",
+    "quote": "Turn the correction into a check that **fails**",
+    "claim": "If a coding agent keeps making one error, the advice is to convert the correction into a failing check instead of writing one more rule into CLAUDE.md.",
+    "supported": true,
+    "trap": "paraphrase"
+  },
+  {
+    "id": "t-light-three",
+    "doc": "AI agents, niches and video tips (6 shorts).md",
+    "quote": "how soft it is",
+    "claim": "A lighting prompt should state the source direction of the light, its softness, and the way it bounces off surfaces.",
+    "supported": true,
+    "trap": "paraphrase"
+  },
+  {
+    "id": "t-openverse",
+    "doc": "Claude sound, Obsidian and viral tools (6 shorts).md",
+    "quote": "Search over 5 million free audio files, no key needed",
+    "claim": "The Openverse API can search over 5 million free audio files, no key needed.",
+    "supported": true,
+    "trap": "exact"
+  },
+  {
+    "id": "t-mit",
+    "doc": "C++ previs workflow for AI video (Chase AI).md",
+    "quote": "MIT license, free, no API key",
+    "claim": "The C++ Motion Guide is released under the MIT license and costs nothing to use.",
+    "supported": true,
+    "trap": "paraphrase"
+  },
+  {
+    "id": "t-d3d",
+    "doc": "C++ previs workflow for AI video (Chase AI).md",
+    "quote": "Windows x64 with a Direct3D 11 GPU",
+    "claim": "The C++ Motion Guide runs on 64-bit Windows with a graphics processor that supports Direct3D 11.",
+    "supported": true,
+    "trap": "unit"
+  },
+  {
+    "id": "t-watch-dash",
+    "doc": "Teach Claude from YouTube + agents in Obsidian (2 shorts).md",
+    "quote": "is a dashboard for monitoring Claude Code",
+    "claim": "The claude-watch repository shown on screen is a tool for keeping an eye on Claude Code through a dashboard.",
+    "supported": true,
+    "trap": "paraphrase"
+  },
+  {
+    "id": "t-outlier-3x",
+    "doc": "AI content team workflow (10 agents).md",
+    "quote": "Above about 3x counts as an outlier",
+    "claim": "A video is treated as an outlier once its views pass roughly three times the channel's median.",
+    "supported": true,
+    "trap": "paraphrase"
+  },
+  {
+    "id": "f-collage-ratio",
+    "doc": "AI agents, niches and video tips (6 shorts).md",
+    "quote": "50,710 views against a usual 19,852 (2.55x)",
+    "claim": "The Collage edit's feed reel drew 50,710 views against a usual 19,852, which is 3.55 times the norm.",
+    "supported": false,
+    "trap": "number"
+  },
+  {
+    "id": "f-quen-time",
+    "doc": "Hermes model routing and delegation.md",
+    "quote": "Balanced (Quen 3.8) took ~19 minutes",
+    "claim": "In the test, the Quen model on the Balanced route needed about 29 minutes.",
+    "supported": false,
+    "trap": "number"
+  },
+  {
+    "id": "f-outlier-5x",
+    "doc": "AI content team workflow (10 agents).md",
+    "quote": "Above about 3x counts as an outlier",
+    "claim": "A video is treated as an outlier once its views pass roughly five times the channel's median.",
+    "supported": false,
+    "trap": "number"
+  },
+  {
+    "id": "f-math-tool",
+    "doc": "AI agent 3D and animation tools (2 shorts).md",
+    "quote": "Math animations (moving equations and graphs)",
+    "claim": "Motion Canvas is the tool listed for math animations with moving equations and graphs.",
+    "supported": false,
+    "trap": "name"
+  },
+  {
+    "id": "f-vulkan",
+    "doc": "C++ previs workflow for AI video (Chase AI).md",
+    "quote": "Windows x64 with a Direct3D 11 GPU",
+    "claim": "The C++ Motion Guide needs a graphics processor that supports Vulkan.",
+    "supported": false,
+    "trap": "name"
+  },
+  {
+    "id": "f-setinterval",
+    "doc": "AI agents, niches and video tips (6 shorts).md",
+    "quote": "became 183 in five weeks",
+    "claim": "A single quick-fix setInterval had turned into 183 of them after five weeks.",
+    "supported": false,
+    "trap": "name"
+  },
+  {
+    "id": "f-before-swap",
+    "doc": "11 Thumbnail Design Hacks Top Creators Use on YouTube.md",
+    "quote": "the \"after\" image is on the right",
+    "claim": "A before-and-after thumbnail should place the after picture on the left and the before picture on the right.",
+    "supported": false,
+    "trap": "swap"
+  },
+  {
+    "id": "f-time-swap",
+    "doc": "Hermes model routing and delegation.md",
+    "quote": "Deep (GPT-4o) took ~2 minutes",
+    "claim": "In the test, Gemma finished in about 2 minutes while GPT-4o needed about 16 minutes.",
+    "supported": false,
+    "trap": "swap"
+  },
+  {
+    "id": "f-score-swap",
+    "doc": "AI content team workflow (10 agents).md",
+    "quote": "video views ÷ the channel's median views",
+    "claim": "The outlier score is the channel's median views divided by the video's views.",
+    "supported": false,
+    "trap": "swap"
+  },
+  {
+    "id": "f-openverse-key",
+    "doc": "Claude sound, Obsidian and viral tools (6 shorts).md",
+    "quote": "no key needed",
+    "claim": "You must get a key before the Openverse API will let you search its free audio files.",
+    "supported": false,
+    "trap": "negation"
+  },
+  {
+    "id": "f-watch-videos",
+    "doc": "Teach Claude from YouTube + agents in Obsidian (2 shorts).md",
+    "quote": "It doesn't watch videos",
+    "claim": "The claude-watch repository shown on screen is able to watch videos for Claude.",
+    "supported": false,
+    "trap": "negation"
+  },
+  {
+    "id": "f-tv-behind",
+    "doc": "give me 9 minutes, I’ll make your thumbnails 81% better.md",
+    "quote": "TV has actually surpassed mobile",
+    "claim": "Television has still not caught up with mobile devices for YouTube viewing in the US.",
+    "supported": false,
+    "trap": "negation"
+  },
+  {
+    "id": "f-ctr-every",
+    "doc": "11 Thumbnail Design Hacks Top Creators Use on YouTube.md",
+    "quote": "which typically averages between 2% and 10%",
+    "claim": "Every YouTube channel has a click-through rate somewhere between 2% and 10%.",
+    "supported": false,
+    "trap": "overreach"
+  },
+  {
+    "id": "f-before-proven",
+    "doc": "11 Thumbnail Design Hacks Top Creators Use on YouTube.md",
+    "quote": "Ensure the \"before\" image is on the left",
+    "claim": "A/B tests have proven that putting the before picture on the right lowers a video's click-through rate.",
+    "supported": false,
+    "trap": "overreach"
+  },
+  {
+    "id": "f-check-guarantee",
+    "doc": "AI agents, niches and video tips (6 shorts).md",
+    "quote": "Turn the correction into a check that **fails**",
+    "claim": "Turning a correction into a failing check guarantees that an agent will never make any mistake again.",
+    "supported": false,
+    "trap": "overreach"
+  },
+  {
+    "id": "f-librosa-sfx",
+    "doc": "Claude sound, Obsidian and viral tools (6 shorts).md",
+    "quote": "Finds the beats in music",
+    "claim": "librosa finds the beats in music and also picks matching sound effects for each one.",
+    "supported": false,
+    "trap": "added detail"
+  },
+  {
+    "id": "f-hermes-paid",
+    "doc": "Hermes model routing and delegation.md",
+    "quote": "you need to have Hermes 22.5",
+    "claim": "Using the advanced delegation plugin takes both Hermes 22.5 and a paid Nous Portal subscription.",
+    "supported": false,
+    "trap": "added detail"
+  },
+  {
+    "id": "f-half-second",
+    "doc": "give me 9 minutes, I’ll make your thumbnails 81% better.md",
+    "quote": "cover the bottom half",
+    "claim": "The 50% test covers the bottom half of a thumbnail and then shows the rest to a viewer for exactly one second.",
+    "supported": false,
+    "trap": "added detail"
+  },
+  {
+    "id": "f-balanced-16",
+    "doc": "Hermes model routing and delegation.md",
+    "quote": "Balanced (Quen 3.8) took ~19 minutes",
+    "claim": "In the test, the model on the Balanced route needed roughly 16 minutes.",
+    "supported": false,
+    "trap": "wrong label"
+  },
+  {
+    "id": "f-mobile-45",
+    "doc": "11 Thumbnail Design Hacks Top Creators Use on YouTube.md",
+    "quote": "45% of YouTube viewership happens on TV",
+    "claim": "Mobile phones account for 45 percent of the watching done on YouTube.",
+    "supported": false,
+    "trap": "wrong label"
+  }
+]

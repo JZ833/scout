@@ -8,10 +8,11 @@ Talking to the HTTP API directly (instead of a wrapper library) keeps it
 obvious what is happening, which is easier to explain in an interview.
 """
 import json
+import time
 
 import httpx
 
-from . import config
+from . import config, trace
 
 # Local models can be slow on CPU, so allow a long timeout.
 _TIMEOUT = httpx.Timeout(300.0)
@@ -47,9 +48,13 @@ def chat(messages: list[dict], temperature: float = 0.2, schema: dict | None = N
     }
     if schema is not None:
         body["format"] = schema
+    start = time.perf_counter()
     resp = httpx.post(f"{config.OLLAMA_URL}/api/chat", json=body, timeout=_TIMEOUT)
     resp.raise_for_status()
-    return resp.json()["message"]["content"]
+    reply = resp.json()
+    trace.add(config.CHAT_MODEL, time.perf_counter() - start,
+              reply.get("prompt_eval_count", 0), reply.get("eval_count", 0))
+    return reply["message"]["content"]
 
 
 def chat_json(messages: list[dict], schema: dict) -> dict | None:
