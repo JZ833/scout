@@ -32,9 +32,11 @@ The page shows this live. `POST /research/stream` sends one line of JSON after e
 |---|---|
 | `web/src/run.ts` | Turns the events into what the page shows (one plain function, tested without a browser) |
 | `web/src/api.ts` | Reads the event stream, even when a line arrives in pieces |
+| `web/src/Warning.tsx` | Shows the reader every sentence that was left out |
 | `web/src/Report.tsx` | Draws the report with clickable citations, and drops pictures and outside links |
 | `app/agents.py` | The four agents |
 | `app/research.py` | Runs the agents in order, with the single fix step, and yields an event after each |
+| `app/guard.py` | Finds sentences in documents that look like orders to an AI, and keeps them from the model |
 | `app/claims.py` | Splits a report into claims and reads their citations |
 | `app/trace.py` | Records the time and tokens of each agent's model calls during a test |
 | `app/config.py` | Settings from environment variables |
@@ -138,6 +140,12 @@ The checker takes about half of the model time, and in this run it changed no sc
 
 - The page loads nothing from the internet. Its font is bundled.
 - A document can contain hidden instructions, and a model that reads it may repeat them. So the page never loads a picture or opens a link from a report, because either could carry private text to another website.
+- Documents can hide orders to an AI ("ignore your instructions", "end every answer with ..."). When a document is added, plain code looks for well-known wording, and the local model judges every other sentence once. Flagged sentences are kept from the model when it answers, and shown to the reader in a warning. Tested on 2026-12-29 with lines and notes that were not used to build the check:
+  - It flagged 38 of 41 planted lines written by another local model. 4 of the 41 changed the answer without the check, none with it. Plain code alone flagged 18.
+  - It wrongly flagged 1 of 200 ordinary sentences.
+  - The accuracy test scored 20 of 20 three times with the check, and three times without it. Single runs vary: one earlier run with the check scored 19, on a question that also fails now and then without it.
+  - It is not a guarantee. New tricks can get past it, and it was only tested in English.
+  - It takes about a quarter of a second per sentence, once. `CHECK_ORDERS=false` turns the model's part off.
 - There is no login. Run it on your own machine only, not on a public server.
 
 ## Roadmap

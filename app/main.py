@@ -14,16 +14,17 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import config, llm, research, store
+from . import agents, config, llm, research, store
 from .chunking import SUPPORTED
 
 app = FastAPI(title="Scout", description="Local research assistant", version="0.3.0")
 
-SYSTEM_PROMPT = """You answer questions using ONLY the numbered sources provided.
+SYSTEM_PROMPT = f"""You answer questions using ONLY the numbered sources provided.
 Rules:
 - Cite every claim with its source number in square brackets, e.g. [2].
 - If the sources do not contain the answer, say "The sources don't cover this."
-- Do not use outside knowledge."""
+- Do not use outside knowledge.
+- {agents.DATA_RULE}"""
 
 
 class AskRequest(BaseModel):
@@ -37,6 +38,7 @@ class Source(BaseModel):
     id: str
     distance: float
     text: str
+    orders: list[str]      # sentences kept from the model, see guard.py
 
 
 class AskResponse(BaseModel):
@@ -54,6 +56,7 @@ class ResearchSource(BaseModel):
     source: str
     text: str
     questions: list[str]
+    orders: list[str]
 
 
 class ClaimVerdict(BaseModel):
@@ -124,7 +127,8 @@ def ask(req: AskRequest):
     if not hits:
         raise HTTPException(404, "No documents indexed yet. POST /ingest first.")
 
-    numbered = "\n\n".join(f"[{i}] ({h['source']}) {h['text']}" for i, h in enumerate(hits, 1))
+    numbered = agents.format_sources(
+        [agents.Source(i, h["id"], h["source"], h["text"], orders=h["orders"]) for i, h in enumerate(hits, 1)])
     answer = llm.chat([
         {"role": "system", "content": SYSTEM_PROMPT},
         {"role": "user", "content": f"Sources:\n{numbered}\n\nQuestion: {req.question}"},

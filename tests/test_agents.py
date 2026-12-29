@@ -45,7 +45,7 @@ def test_planner_falls_back_to_the_question(json_reply, bad):
 
 def test_researcher_numbers_each_passage_once(monkeypatch):
     def hit(cid):
-        return {"id": cid, "source": "a.md", "text": cid, "distance": 0.1}
+        return {"id": cid, "source": "a.md", "text": cid, "distance": 0.1, "orders": []}
     results = {"q1": [hit("x"), hit("y")], "q2": [hit("y"), hit("z")]}
     monkeypatch.setattr(store, "search", lambda q, k: results[q])
 

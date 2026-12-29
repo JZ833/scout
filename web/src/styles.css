@@ -122,6 +122,11 @@ main { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); ga
 }
 .cite.missing { color: var(--alarm); }
 
+.warning { padding: 14px 18px; border: 1px solid var(--alarm); border-radius: 6px; }
+.warning h2 { color: var(--alarm); }
+.warning li { margin-top: 10px; overflow-wrap: anywhere; }
+.warning q { display: block; color: var(--soft); font-size: 15px; }
+
 .claims ul { margin-top: 10px; }
 .claims li { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 16px; padding: 12px 0; border-top: 1px solid var(--line); }
 .claims strong { font-weight: 500; }
@@ -133,6 +138,7 @@ main { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); ga
 .sources li > button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 0; border: 0; background: none; text-align: left; font-weight: 500; }
 .sources li > button span { overflow-wrap: anywhere; }
 .sources b { flex: none; min-width: 26px; padding: 0 6px; border-radius: 4px; background: var(--ink); color: var(--bg); text-align: center; font-size: 14px; }
+.flag { display: block; color: var(--alarm); font-size: 14px; font-weight: 700; }
 .sources li p { color: var(--soft); font-size: 15px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
 .sources li[data-open="true"] p { display: block; color: var(--ink); white-space: pre-line; }
 .sources li[data-open="true"] b { background: var(--mark); color: #141517; }

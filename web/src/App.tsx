@@ -7,6 +7,7 @@ import { Report } from "./Report";
 import { idle, update } from "./run";
 import { Sources } from "./Sources";
 import { Track } from "./Track";
+import { Warning } from "./Warning";
 import type { IndexedDocument } from "./types";
 
 const SAMPLE = { file: "rag-intro.md", question: "What are the two stages of a RAG system?" };
@@ -102,6 +103,8 @@ export function App() {
               <ul className="plan">{run.subQuestions.map((q) => <li key={q}>{q}</li>)}</ul>
             </section>
           )}
+
+          <Warning sources={run.sources} onShow={showSource} />
 
           {run.report && (
             <>

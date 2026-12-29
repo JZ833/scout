@@ -6,13 +6,14 @@ Search:   question -> embedding -> Chroma finds the closest chunks
 "Closest" means smallest cosine distance between vectors: text with similar
 meaning ends up with vectors pointing in similar directions.
 """
+import json
 import threading
 from collections import Counter
 from pathlib import Path
 
 import chromadb
 
-from . import config, llm
+from . import config, guard, llm
 from .chunking import chunk_file, find_documents
 
 _client = None
@@ -47,6 +48,11 @@ def _ingest(folder: Path, batch_size: int) -> dict:
     col = _collection()
     names = []
     current: set[str] = set()
+    # Verdicts from last time, so only new sentences go to the model.
+    version, known = guard.version(), {}
+    old = col.get(where={"guard": version}, include=["documents", "metadatas"])
+    for text, meta in zip(old["documents"], old["metadatas"]):
+        known.update(guard.verdicts(text, json.loads(meta["orders"])))
     for path in find_documents(folder):
         name = path.relative_to(folder).as_posix()
         names.append(name)
@@ -57,7 +63,8 @@ def _ingest(folder: Path, batch_size: int) -> dict:
                 ids=[c.id for c in batch],
                 documents=[c.text for c in batch],
                 embeddings=llm.embed([c.text for c in batch]),
-                metadatas=[{"source": c.source, "index": c.index} for c in batch],
+                metadatas=[{"source": c.source, "index": c.index, "guard": version,
+                            "orders": json.dumps(guard.check(c.text, known))} for c in batch],
             )
         current.update(c.id for c in chunks)
 
@@ -77,7 +84,9 @@ def search(question: str, k: int | None = None) -> list[dict]:
         n_results=min(k or config.TOP_K, col.count()),
     )
     return [
-        {"id": cid, "text": doc, "source": meta["source"], "distance": round(dist, 4)}
+        {"id": cid, "text": doc, "source": meta["source"], "distance": round(dist, 4),
+         # An index made before the guard existed has no verdicts yet.
+         "orders": json.loads(meta["orders"]) if "orders" in meta else guard.find_orders(doc)}
         for cid, doc, meta, dist in zip(
             res["ids"][0], res["documents"][0], res["metadatas"][0], res["distances"][0]
         )

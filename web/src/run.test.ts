@@ -4,7 +4,7 @@ import type { ResearchEvent, Result, Verdict } from "./types";
 
 const good: Verdict = { claim: "Cats sleep [1].", citations: [1], status: "supported", reason: "" };
 const bad: Verdict = { ...good, status: "unsupported" };
-const source = { n: 1, id: "cats.md::0", source: "cats.md", text: "Cats sleep.", questions: [] };
+const source = { n: 1, id: "cats.md::0", source: "cats.md", text: "Cats sleep.", questions: [], orders: [] };
 const result = (over: Partial<Result> = {}): Result => ({
   question: "q", sub_questions: ["a"], report: "Cats sleep [1].", verdicts: [good],
   sources: [source], revised: false, supported_share: 1, draft_supported_share: 1, ...over,

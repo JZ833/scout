@@ -1,3 +1,4 @@
+import { countOrders } from "./Warning";
 import type { Source } from "./types";
 
 interface Props {
@@ -16,6 +17,7 @@ export function Sources({ sources, cited, open, onOpen }: Props) {
         <b>{s.n}</b>
         <span>{s.source}</span>
       </button>
+      {s.orders.length > 0 && <strong className="flag">{countOrders(s.orders.length)} left out</strong>}
       <p>{s.text}</p>
     </li>
   );

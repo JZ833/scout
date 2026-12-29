@@ -15,6 +15,7 @@ export interface Source {
   source: string;
   text: string;
   questions: string[];
+  orders: string[]; // sentences that look like orders to an AI, kept from the model
 }
 
 export interface Result {

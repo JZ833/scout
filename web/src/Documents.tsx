@@ -34,7 +34,7 @@ export function Documents({ onChange }: Props) {
   useEffect(() => void work("Loading documents"), [work]);
 
   async function addFiles(files: File[]) {
-    await work("Reading your files", async () => {
+    await work("Reading and checking your files", async () => {
       for (const file of files) await upload(file);
     });
   }
@@ -54,7 +54,7 @@ export function Documents({ onChange }: Props) {
         <button type="button" disabled={!!busy} onClick={() => picker.current?.click()}>
           Add files
         </button>
-        <button type="button" disabled={!!busy} onClick={() => work("Reading the folder", readFolder)}>
+        <button type="button" disabled={!!busy} onClick={() => work("Reading and checking the folder", readFolder)}>
           Read folder again
         </button>
         <input

@@ -40,6 +40,10 @@ CHUNK_OVERLAP = int(os.getenv("CHUNK_OVERLAP", "150"))
 # How many chunks to retrieve per question.
 TOP_K = int(os.getenv("TOP_K", "5"))
 
+# Let the model judge every sentence of a new document: is it an order to an AI?
+# About a quarter of a second per sentence, once. Off: only the plain-code check.
+CHECK_ORDERS = os.getenv("CHECK_ORDERS", "true").lower() == "true"
+
 # Research: the most sub-questions the planner may ask, and how many chunks
 # the researcher fetches for each one.
 MAX_SUBQUESTIONS = int(os.getenv("MAX_SUBQUESTIONS", "5"))
