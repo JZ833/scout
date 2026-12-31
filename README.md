@@ -127,7 +127,23 @@ How to read this:
 
 ### Harder questions
 
-`evals/questions-hard.json` has 16 more: 8 that need facts from different documents or places, 4 that need a calculation or a comparison, and 4 where the documents come close but never give the answer. They were written after the fixes above and have **not been run yet**, so there is no score. Only the first run will show how Scout does on them unseen; after any fix based on it, they are ordinary test questions.
+`evals/questions-hard.json` has 16 more: 8 that need facts from different documents or places, 4 that need a calculation or a comparison, and 4 where the documents come close but never give the answer. They were written after the fixes above. First run, 2026-12-30, before any tuning on them (one run, 72 s):
+
+| Measure | First draft | After the checker |
+|---|---|---|
+| questions fully right | 9/16 (56%) | 10/16 (62%) |
+| facts found by search | 21/25 (84%) | 21/25 (84%) |
+| facts stated in the report | 16/25 (64%) | 18/25 (72%) |
+| stated facts with a correct source | 15/16 (94%) | 18/18 (100%) |
+| missing answers admitted | 3/4 (75%) | 3/4 (75%) |
+
+Reading every report gives 11 of 16: one honest "the sources do not identify the tool" was marked wrong, because the scoring doesn't know that wording. The five real failures:
+
+- Three times, search missed a passage that was needed.
+- Once, the passage was found but had been cut off from its heading, so the model linked the numbers to the wrong speaker.
+- Once, the model treated a price per second as the price of a 10-second clip, and the checker approved it.
+
+The checker turned one wrong answer into a right one (it caught the wrong route being called the slowest). After any fix based on this run, these are ordinary test questions.
 
 ### Did a change break something?
 
