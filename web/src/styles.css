@@ -170,4 +170,4 @@ summary { min-height: 44px; padding-top: 10px; border-top: 1px solid var(--line)
   .pointer { transition: none; }
 }
 
-.sources .section { color: var(--soft); font-size: 14px; }
+.sources li[data-open] .section { color: var(--soft); font-size: 14px; margin-bottom: 6px; }
