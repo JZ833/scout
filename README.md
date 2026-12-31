@@ -98,6 +98,7 @@ The tests never call Ollama, so they need no graphics card.
 python -m evals.run --check   # check the answer key only, no graphics card needed
 python -m evals.run           # the full test, with time and tokens per agent
 python -m evals.compare       # the two newest full tests, question by question
+python -m evals.run --hard    # 16 harder questions (also: evals.compare --hard)
 python -m evals.check_checker # test the fact checker itself
 ```
 
@@ -123,6 +124,10 @@ How to read this:
 - The checker's effect is unproven: it gained one question in the first run (17 to 18) and none in the second, where the drafts were already right.
 - The first automatic score was 17/20. Reading every report showed one answer was right but worded differently from the key, so the key was corrected and the saved reports were scored again.
 - `nomic-embed-text` recommends task labels (`search_query:` and `search_document:`). They made no clear difference here, so they are not used.
+
+### Harder questions
+
+`evals/questions-hard.json` has 16 more: 8 that need facts from different documents or places, 4 that need a calculation or a comparison, and 4 where the documents come close but never give the answer. They were written after the fixes above and have **not been run yet**, so there is no score. Only the first run will show how Scout does on them unseen; after any fix based on it, they are ordinary test questions.
 
 ### Did a change break something?
 

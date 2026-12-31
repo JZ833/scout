@@ -3,6 +3,7 @@
   python -m evals.run --check    check the answer key only (no model, no GPU)
   python -m evals.run            the full test, on the GPU
   python -m evals.run --only ctr run some questions only
+  python -m evals.run --hard     the harder questions instead (works with the others)
 
 Put the documents in evals/corpus first. They have their own search index, so
 this never touches the documents in data/docs.
@@ -20,6 +21,7 @@ from . import scoring
 
 HERE = Path(__file__).resolve().parent
 CORPUS, INDEX, RESULTS = HERE / "corpus", HERE / "index", HERE / "results"
+HARD = HERE / "questions-hard.json"
 
 
 def load_questions(path: Path = HERE / "questions.json") -> list[dict]:
@@ -79,9 +81,10 @@ def main() -> None:
     args = argparse.ArgumentParser(description="Scout accuracy test")
     args.add_argument("--check", action="store_true", help="only check the answer key")
     args.add_argument("--only", nargs="+", metavar="ID", help="run only these questions")
+    args.add_argument("--hard", action="store_true", help="use the harder questions")
     opts = args.parse_args()
 
-    questions = load_questions()
+    questions = load_questions(HARD) if opts.hard else load_questions()
     if problems := check_key(questions, CORPUS):
         raise SystemExit("The answer key has problems:\n- " + "\n- ".join(problems))
     print(f"Answer key OK: {len(questions)} questions, {sum(len(q['facts']) for q in questions)} facts")
@@ -95,7 +98,7 @@ def main() -> None:
     config.CHROMA_DIR = INDEX
     print("Index:", store.ingest_folder(CORPUS)["chunks"], "passages")
     RESULTS.mkdir(exist_ok=True)
-    out = RESULTS / f"{datetime.now():%Y-%m-%d_%H%M%S}.jsonl"
+    out = RESULTS / f"{datetime.now():%Y-%m-%d_%H%M%S}{'_hard' if opts.hard else ''}.jsonl"
     results = []
     with out.open("w", encoding="utf-8") as f:
         for i, q in enumerate(questions, 1):

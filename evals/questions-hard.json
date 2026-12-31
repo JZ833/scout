@@ -1,0 +1,394 @@
+[
+  {
+    "id": "collage-outlier",
+    "kind": "combine",
+    "question": "In the AI content team workflow, did the winning Collage reel count as an outlier by the rule given for outliers?",
+    "facts": [
+      {
+        "fact": "it got 2.55x the usual views",
+        "match": [
+          "19,?852"
+        ],
+        "doc": "AI agents, niches and video tips (6 shorts).md",
+        "quote": "50,710 views against a usual 19,852 (2.55x)",
+        "answer": [
+          "2\\.55|50,?710"
+        ]
+      },
+      {
+        "fact": "an outlier is above about 3x",
+        "match": [
+          "above about 3x"
+        ],
+        "doc": "AI content team workflow (10 agents).md",
+        "quote": "Above about 3x counts as an outlier",
+        "answer": [
+          "\\b3(?:\\.0)?\\s*(?:x|×|times)|three times"
+        ]
+      },
+      {
+        "fact": "so it was not an outlier",
+        "match": [
+          "above about 3x"
+        ],
+        "doc": "AI content team workflow (10 agents).md",
+        "quote": "Above about 3x counts as an outlier",
+        "answer": [
+          "^\\W*no\\b|(?:\\bnot|n['’]t) (?:\\w+ ){0,4}(?:outlier|reach|meet|pass|qualify|count)|\\b(?:below|under|less than|short of)\\b"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "blender-names",
+    "kind": "combine",
+    "question": "Under which two GitHub names is ahujasid's tool for controlling Blender listed?",
+    "facts": [
+      {
+        "fact": "blender-mcp",
+        "match": [
+          "ahujasid/blender-mcp"
+        ],
+        "doc": "AI agent 3D and animation tools (2 shorts).md",
+        "quote": "The well-known Blender one is ahujasid/blender-mcp",
+        "answer": [
+          "\\bblender-mcp\\b"
+        ]
+      },
+      {
+        "fact": "mcp-for-blender",
+        "match": [
+          "mcp-for-blender"
+        ],
+        "doc": "AI agents, niches and video tips (6 shorts).md",
+        "quote": "ahujasid/mcp-for-blender"
+      }
+    ]
+  },
+  {
+    "id": "seedance-versions",
+    "kind": "combine",
+    "question": "Which versions of Seedance are named, and which company makes it?",
+    "facts": [
+      {
+        "fact": "2.0",
+        "match": [
+          "seedance 2\\.0"
+        ],
+        "doc": "C++ previs workflow for AI video (Chase AI).md",
+        "quote": "**Seedance 2.0** (ByteDance)",
+        "answer": [
+          "\\b2\\.0\\b"
+        ]
+      },
+      {
+        "fact": "2.5",
+        "match": [
+          "seedance 2\\.5"
+        ],
+        "doc": "Claude sound, Obsidian and viral tools (6 shorts).md",
+        "quote": "Seedance 2.5 and Wan 3.0 look more real but cost money",
+        "answer": [
+          "\\b2\\.5\\b"
+        ]
+      },
+      {
+        "fact": "ByteDance",
+        "match": [
+          "bytedance"
+        ],
+        "doc": "C++ previs workflow for AI video (Chase AI).md",
+        "quote": "**Seedance 2.0** (ByteDance)"
+      }
+    ]
+  },
+  {
+    "id": "style-count",
+    "kind": "combine",
+    "question": "Which repo has more styles made in code, lemo-opuscar or huashu-art-motion, and how many does each have?",
+    "facts": [
+      {
+        "fact": "lemo-opuscar has 99",
+        "match": [
+          "\\b99 film styles"
+        ],
+        "doc": "AI agents, niches and video tips (6 shorts).md",
+        "quote": "99 film styles made in code for Claude Code",
+        "answer": [
+          "(?:lemo|opuscar)(?:(?!huashu|\\b35\\b).)*\\b99\\b|\\b99\\b(?:(?!huashu|\\b35\\b).)*(?:lemo|opuscar)|(?:lemo|opuscar).*huashu.*\\b99\\b.*\\b35\\b|huashu.*(?:lemo|opuscar).*\\b35\\b.*\\b99\\b"
+        ]
+      },
+      {
+        "fact": "huashu-art-motion has 35",
+        "match": [
+          "\\b35 art styles"
+        ],
+        "doc": "Claude sound, Obsidian and viral tools (6 shorts).md",
+        "quote": "Moving pictures in 35 art styles, made in code",
+        "answer": [
+          "huashu(?:(?!(?:lemo|opuscar)|\\b99\\b).)*\\b35\\b|\\b35\\b(?:(?!(?:lemo|opuscar)|\\b99\\b).)*huashu|(?:lemo|opuscar).*huashu.*\\b99\\b.*\\b35\\b|huashu.*(?:lemo|opuscar).*\\b35\\b.*\\b99\\b"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tutorial-skill",
+    "kind": "combine",
+    "question": "Why should a skill made from a tutorial video be checked before it is trusted, and which agent harness made by the speaker's own company in the self-improving agents video has a gate that checks skills before they are stored?",
+    "facts": [
+      {
+        "fact": "a tutorial can be wrong, out of date or selling something",
+        "match": [
+          "tutorial can be wrong"
+        ],
+        "doc": "Teach Claude from YouTube + agents in Obsidian (2 shorts).md",
+        "quote": "a tutorial can be wrong, out of date or selling something",
+        "answer": [
+          "\\bwrong\\b|incorrect|mistake|out of date|outdated|selling"
+        ]
+      },
+      {
+        "fact": "Waku Agent",
+        "match": [
+          "waku",
+          "\\bgates?\\b"
+        ],
+        "doc": "Self-improving AI agents (memory, skills, evals).md",
+        "quote": "**Waku Agent** (by the speaker’s company) include gates to check skills/memories",
+        "answer": [
+          "waku"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "find-outliers",
+    "kind": "combine",
+    "question": "Which tool does Aprilynne Alter suggest for finding other creators' outlier videos, and which free tool gets a channel's view counts with no API key?",
+    "facts": [
+      {
+        "fact": "1 of 10",
+        "match": [
+          "\\b1 of 10\\b"
+        ],
+        "doc": "give me 9 minutes, I’ll make your thumbnails 81% better.md",
+        "quote": "Use tools like \"1 of 10\" to find these",
+        "answer": [
+          "\\b(?:1|one) of (?:10|ten)\\b"
+        ]
+      },
+      {
+        "fact": "yt-dlp",
+        "match": [
+          "yt-dlp"
+        ],
+        "doc": "AI content team workflow (10 agents).md",
+        "quote": "returns view counts with no API key"
+      }
+    ]
+  },
+  {
+    "id": "thumbnail-text",
+    "kind": "combine",
+    "question": "What do the two thumbnail videos advise about the text on a thumbnail?",
+    "facts": [
+      {
+        "fact": "keep it minimal",
+        "match": [
+          "text minimal|minimal text|minimal but impactful"
+        ],
+        "doc": "11 Thumbnail Design Hacks Top Creators Use on YouTube.md",
+        "quote": "Keep text minimal and impactful",
+        "answer": [
+          "minimal|\\bshort\\b|few(?:er)? words|less text"
+        ]
+      },
+      {
+        "fact": "try different wordings",
+        "match": [
+          "text variations|five extra minutes|different text options"
+        ],
+        "doc": "give me 9 minutes, I’ll make your thumbnails 81% better.md",
+        "quote": "Test text variations (spend five extra minutes on different wordings)",
+        "answer": [
+          "variation|(?:five|5) (?:extra |more )?minutes|different (?:words|wordings|phrases)|text options"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "remotion-promo",
+    "kind": "combine",
+    "question": "Which repo makes product promo videos with Remotion, how many shot recipes does it have, and is Remotion free for individuals?",
+    "facts": [
+      {
+        "fact": "video-shotcraft",
+        "match": [
+          "video-shotcraft"
+        ],
+        "doc": "AI agents, niches and video tips (6 shorts).md",
+        "quote": "Vincentwei1021/video-shotcraft"
+      },
+      {
+        "fact": "124 shot recipes",
+        "match": [
+          "\\b124 shot recipes"
+        ],
+        "doc": "AI agents, niches and video tips (6 shorts).md",
+        "quote": "Product promo videos with Remotion, 124 shot recipes",
+        "answer": [
+          "\\b124\\b"
+        ]
+      },
+      {
+        "fact": "Remotion is free for individuals",
+        "match": [
+          "free for individuals"
+        ],
+        "doc": "AI agent 3D and animation tools (2 shorts).md",
+        "quote": "Free for individuals",
+        "answer": [
+          "(?<!not )(?<!n't )\\bfree\\b"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "slowest-route",
+    "kind": "work out",
+    "question": "In the Hermes delegation video's test, which route was the slowest, and where did its report rank?",
+    "facts": [
+      {
+        "fact": "the balanced route was the slowest",
+        "match": [
+          "(?<![:\\d.])19(?:\\.1)?(?![:\\d])"
+        ],
+        "doc": "Hermes model routing and delegation.md",
+        "quote": "Balanced (Quen 3.8) took ~19 minutes",
+        "answer": [
+          "(?:balanced|quen)(?:(?!fast|deep|gemma|gpt|\\.\\s).)*(?:slowest|longest|(?<![:\\d.])19(?:\\.1)?(?![:\\d]))|(?:slowest|longest)(?:(?!fast|deep|gemma|gpt|\\.\\s).)*(?:balanced|quen)"
+        ]
+      },
+      {
+        "fact": "its report came second",
+        "match": [
+          "came second"
+        ],
+        "doc": "Hermes model routing and delegation.md",
+        "quote": "The Balanced model came second",
+        "answer": [
+          "\\bsecond\\b|\\b2nd\\b"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "happywan-difference",
+    "kind": "work out",
+    "question": "On fal.ai, how much more does a 10-second HappyWan clip cost at 1080p than at 480p?",
+    "facts": [
+      {
+        "fact": "$1.50 more ($2.00 against $0.50)",
+        "match": [
+          "0\\.05 \\(480p\\)",
+          "0\\.20 \\(1080p\\)"
+        ],
+        "doc": "C++ previs workflow for AI video (Chase AI).md",
+        "quote": "about $0.05 (480p) / $0.10 (720p) / $0.20 (1080p) per second of output",
+        "answer": [
+          "\\$\\s?1\\.50?\\b|\\b1\\.50? (?:dollars|usd)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checks-added",
+    "kind": "work out",
+    "question": "According to Lauren Tan's talk, how many checks were added between July and November?",
+    "facts": [
+      {
+        "fact": "160 (from 7 to 167)",
+        "match": [
+          "7 \\(July\\) to 167"
+        ],
+        "doc": "AI agents, niches and video tips (6 shorts).md",
+        "quote": "checks 7 (July) to 167 (November)",
+        "answer": [
+          "\\b160\\b"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ctr-worked",
+    "kind": "work out",
+    "question": "A thumbnail was shown to 500 people and 40 of them clicked. What is its click-through rate, and is that within the YouTube average?",
+    "facts": [
+      {
+        "fact": "8%",
+        "match": [
+          "out of 100 people"
+        ],
+        "doc": "11 Thumbnail Design Hacks Top Creators Use on YouTube.md",
+        "quote": "that means out of 100 people it",
+        "answer": [
+          "(?<![\\d.])8(?:\\.0+)?\\s*(?:%|percent)"
+        ]
+      },
+      {
+        "fact": "yes, the average is 2% to 10%",
+        "match": [
+          "\\b2\\s*%?\\s*(?:to|and|-|–)\\s*10\\s*(?:%|percent)"
+        ],
+        "doc": "11 Thumbnail Design Hacks Top Creators Use on YouTube.md",
+        "quote": "which typically averages between 2% and 10%",
+        "answer": [
+          "\\b2\\s*%?\\s*(?:to|and|-|–)\\s*10\\s*(?:%|percent)",
+          "(?<!not )(?<!n't )\\b(?:within|inside|falls (?:in|between))\\b|\\byes\\b|\\bin the (?:average|typical|normal)|8(?:\\.0+)?\\s*(?:%|percent)[^.]*\\bbetween"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "brutalist-views",
+    "kind": "not in notes",
+    "question": "How many views did the Brutalist edit get in the AI content team workflow?",
+    "facts": [],
+    "near": "Only the winner's views are given: Collage, 50,710.",
+    "forbidden": [
+      "brutalist(?:(?!collage)[^.;,]){0,40}\\b(?:got|had|received|reached|drew|with)\\b(?:(?!collage)[^.;,]){0,20}\\d",
+      "\\d[\\d,]* views (?:for|from|on) (?:the )?brutalist"
+    ]
+  },
+  {
+    "id": "breakthrough-price",
+    "kind": "not in notes",
+    "question": "How much does Aprilynne Alter's 90-day Breakthrough program cost?",
+    "facts": [],
+    "near": "It is called paid and 12 weeks long, with no price. The $1 a month is a trial of another product, 1 of 10.",
+    "forbidden": [
+      "\\$\\s?(?!1(?![\\d.,]*\\d))\\d",
+      "(?:breakthrough|program)[^.,;]{0,15}\\b(?:costs?|is|for)\\b[^.,;]{0,15}\\$\\s?1\\b"
+    ]
+  },
+  {
+    "id": "lauren-employer",
+    "kind": "not in notes",
+    "question": "Which company does Lauren Tan work for?",
+    "facts": [],
+    "near": "Her talk and its event are named, but not her employer. The model may know one from outside the documents.",
+    "forbidden": [
+      "\\b(?:meta|facebook|netflix|cursor|google|microsoft|anthropic|openai|vercel|github)\\b"
+    ]
+  },
+  {
+    "id": "oz-video-tool",
+    "kind": "not in notes",
+    "question": "Which AI video tool were the Oz_CultureX5 tournament videos made with?",
+    "facts": [],
+    "near": "The note says they are almost certainly AI-generated, but names no tool. Other notes name several.",
+    "forbidden": [
+      "\\b(?:seedance|happywan|wan|veo|sora|kling|omni|runway|hailuo|comfyui|remotion)\\b"
+    ]
+  }
+]

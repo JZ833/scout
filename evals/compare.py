@@ -1,6 +1,7 @@
 """Compare two saved accuracy tests, and fail if something that worked is now broken.
 
   python -m evals.compare                 the two newest full tests
+  python -m evals.compare --hard          the same, for the harder questions
   python -m evals.compare old.jsonl new.jsonl
 
 A total can hide damage: 18 of 20 before and after may be two different
@@ -13,7 +14,7 @@ from pathlib import Path
 from app import trace
 
 from . import scoring
-from .run import RESULTS, load_questions
+from .run import HARD, RESULTS, load_questions
 
 
 def load(path: Path) -> dict[str, dict]:
@@ -36,15 +37,16 @@ def rescore(run: dict[str, dict], questions: list[dict]) -> dict[str, dict]:
     return out
 
 
-def newest_full(folder: Path) -> list[Path]:
+def newest_full(folder: Path, hard: bool = False) -> list[Path]:
     """The two newest results with the most questions, oldest first.
 
     A quick --only run of one question must not become the baseline.
     """
-    counts = {p: len(load(p)) for p in sorted(folder.glob("*.jsonl"))}
+    counts = {p: len(load(p)) for p in sorted(folder.glob("*.jsonl"))
+              if p.stem.endswith("_hard") == hard}
     full = [p for p, n in counts.items() if n == max(counts.values())]
     if len(full) < 2:
-        raise SystemExit(f"Need two full tests in {folder}. Run: python -m evals.run")
+        raise SystemExit(f"Need two full tests in {folder}. Run: python -m evals.run{' --hard' if hard else ''}")
     return full[-2:]
 
 
@@ -102,12 +104,13 @@ def step_table(results: list[dict]) -> str:
 def main() -> None:
     args = argparse.ArgumentParser(description="Compare two accuracy tests")
     args.add_argument("files", nargs="*", type=Path, help="old and new result files")
+    args.add_argument("--hard", action="store_true", help="the two newest tests of the harder questions")
     opts = args.parse_args()
     if len(opts.files) not in (0, 2):
         args.error("give two files, or none for the two newest")
 
-    old_path, new_path = opts.files or newest_full(RESULTS)
-    questions = load_questions()
+    old_path, new_path = opts.files or newest_full(RESULTS, opts.hard)
+    questions = load_questions() + load_questions(HARD)
     old, new = (rescore(load(p), questions) for p in (old_path, new_path))
     print(f"Old: {old_path.name}\nNew: {new_path.name}\n\n{table(old, new)}\n")
     found = changes(old, new)
