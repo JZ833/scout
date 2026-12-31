@@ -10,7 +10,7 @@ A local research assistant: load documents, ask questions, get answers with cita
 
 ```
 INGEST   data/docs/*.pdf|md|txt ──► split into chunks ──► embed (Ollama) ──► Chroma vector DB
-ASK      question ──► embed ──► top-k similar chunks ──► chat model answers, citing [1] [2] ...
+ASK      question ──► search by meaning + by keywords ──► top-k chunks ──► chat model answers, citing [1] [2] ...
 ```
 
 ```
@@ -42,13 +42,17 @@ The page shows this live. `POST /research/stream` sends one line of JSON after e
 | `app/config.py` | Settings from environment variables |
 | `app/chunking.py` | Reads documents and splits them into overlapping chunks |
 | `app/llm.py` | Minimal client for Ollama's `/api/embed` and `/api/chat` |
-| `app/store.py` | Stores and searches embeddings in Chroma, and drops passages from deleted documents |
+| `app/keywords.py` | Keyword search (BM25), and merging it with the search by meaning |
+| `app/store.py` | Stores embeddings in Chroma, searches by meaning and by keywords, and drops passages from deleted documents |
 | `app/main.py` | FastAPI endpoints: `/health`, `/documents`, `/ingest`, `/upload`, `/ask`, `/research`, `/research/stream`. Also serves the page |
 
 ## Design decisions
 
 - **No agent framework.** Each agent is a small class with one job, and `app/research.py` runs them in order. The steps are fixed, so a framework would add code without removing any. Each agent can be tested alone.
 - **Code decides what code can decide.** Missing and made-up citations are found without a model. The model gets one question it is needed for: does this source support this claim?
+- **Search by meaning and by keywords.** Embeddings are weak at exact names. Keyword search is weak at other wordings. Their rankings are merged by position.
+- **A passage keeps its heading.** The model sees which section a passage starts in, because the text alone may not say who or what it is about. Adding the heading to the embedding was tried and didn't help search, so it isn't there.
+- **Work it out before judging.** If a claim has a number its sources don't state, or compares things, the checker has to write out the calculation or the order first. Code decides when that is needed.
 - **One fix, kept only if it is better.** A writer and a checker that disagree could loop forever. The rewrite must have fewer problems and a larger share of supported claims, so adding easy claims or deleting good ones doesn't win.
 - **A failed check is never a pass.** If the checker gives no usable answer, the claim is marked `unchecked`.
 - **Documents are untrusted, and are checked when they are added.** Each sentence is judged once and the verdict is saved, so questions don't get slower. The reader sees every sentence that was kept from the model.
@@ -145,15 +149,33 @@ Reading every report gives 11 of 16: one honest "the sources do not identify the
 
 The checker turned one wrong answer into a right one (it caught the wrong route being called the slowest). After any fix based on this run, these are ordinary test questions.
 
+Then came four fixes: keyword search, headings, working things out before judging, and the missing wording. To see whether they help in general, 14 other questions were written and run on the old code before the fixes:
+
+| Questions fully right | Before the fixes | After |
+|---|---|---|
+| 14 other questions | 11 | 14 (13 in two runs of earlier versions of the fixes) |
+| 16 harder questions, scored with today's wording | 11 | 11 and 10 (two runs) |
+| first 20 questions | 20 | 20 |
+
+So the fixes helped on questions that depend on exact names and headings, and **did not raise the score on the harder set**. What still fails there:
+
+- Search still misses a passage for three questions.
+- Calculations. The checker now rejects the wrong price and gives the right one, but the writer doesn't always manage to correct it. A report can then still contain the wrong claim, marked as unsupported.
+- One answer gives both numbers (7 and 167) but not the difference that was asked for.
+
+The 14 questions were not used to choose a fix, except that search variants were compared on all 50 questions. They are few, and each result is one run.
+
 ### Did a change break something?
 
 `evals.compare` scores two saved runs again with the current answer key and lists every question that broke, got fixed, or lost its correct source. The total alone can hide damage: 18 of 20 before and after may be two different eighteens. It exits with an error if a question that was right is now wrong, so a script can stop on it.
 
 ### Who checks the checker?
 
-`evals/planted_claims.json` has 40 claims with a known verdict, 20 true and 20 false. The checker judges each against the real passage. The two halves are reported separately, because a checker that approves everything would still get 50% overall.
+`evals/planted_claims.json` has 56 claims with a known verdict, 28 true and 28 false. The checker judges each against the real passage. The two halves are reported separately, because a checker that approves everything would still get 50% overall.
 
-Result on 2026-12-27: 20 of 20 false claims caught, 19 of 20 true claims accepted. The one mistake: it rejected "35 days" where the source says "five weeks". In the first run it also rejected a claim about TV and mobile viewing. The passage itself calls that a generalization, so the label was debatable and the claim was replaced. With 20 claims per half, 20 of 20 still allows a real miss rate of up to about 16%.
+Result on 2026-12-30, with claims about math and comparisons added: 28 of 28 false claims caught, 25 of 28 true claims accepted. It still rejects some true claims with a rounded or calculated number.
+
+Result on 2026-12-27, with the first 40 claims: 20 of 20 false claims caught, 19 of 20 true claims accepted. The one mistake: it rejected "35 days" where the source says "five weeks". In the first run it also rejected a claim about TV and mobile viewing. The passage itself calls that a generalization, so the label was debatable and the claim was replaced. With 20 claims per half, 20 of 20 still allows a real miss rate of up to about 16%.
 
 ### Where the time goes
 

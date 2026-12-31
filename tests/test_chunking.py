@@ -4,6 +4,7 @@ Run: pytest -q
 """
 import random
 import string
+import re
 import sys
 from pathlib import Path
 
@@ -11,7 +12,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from app.chunking import chunk_file, split_text  # noqa: E402
+from app.chunking import chunk_file, find_headings, section_at, split_text  # noqa: E402
 
 
 def test_short_text_is_one_chunk():
@@ -93,3 +94,43 @@ def test_chunk_file_ids(tmp_path):
     chunks = chunk_file(f, size=100, overlap=0)
     assert [c.id for c in chunks] == ["notes.md::0", "notes.md::1", "notes.md::2"]
     assert all(c.source == "notes.md" for c in chunks)
+
+
+DOC = "# Notes\n\n## Bread\nRye is 4 dollars.\n\n### Rolls\nA roll is 1 dollar.\n\n## Milk\nMilk is 2 dollars.\n"
+
+
+def sections(path, text, size=1000, overlap=0):
+    path.write_text(text, encoding="utf-8")
+    return [(c.section, c.text) for c in chunk_file(path, size=size, overlap=overlap)]
+
+
+def test_headings_in_force_at_each_place():
+    found = find_headings(DOC)
+    text = " ".join(DOC.split())
+    assert [text[p:].startswith(t) for p, _, t in [(p + lv + 1, lv, t) for p, lv, t in found]] == [True] * 4
+    assert section_at(found, text.index("Rye")) == "Notes > Bread"
+    assert section_at(found, text.index("A roll")) == "Notes > Bread > Rolls"
+    assert section_at(found, text.index("Milk is")) == "Notes > Milk"
+
+
+def test_a_passage_that_begins_with_a_heading_gets_that_heading(tmp_path):
+    # The cut falls on the space before "## Milk", which once gave it the label "Bread".
+    text = "## Bread\n" + "Rye is 4 dollars. " * 5 + "\n## Milk\n" + "Milk is 2 dollars. " * 5
+    got = sections(tmp_path / "a.md", text, size=100)
+    assert [s for s, t in got if t.startswith("## Milk")] == ["Milk"]
+
+
+@pytest.mark.parametrize("overlap", [0, 15, 40])
+def test_every_passage_has_the_last_heading_before_it(tmp_path, overlap):
+    text = "".join(f"## Part {i}\n" + f"Fact {i} is here. " * (3 + i % 5) + "\n" for i in range(12))
+    whole = " ".join(text.split())
+    for section, piece in sections(tmp_path / "a.md", text, size=90, overlap=overlap):
+        before = whole[: whole.index(piece) + (len("## Part 10") if piece.startswith("##") else 0)]
+        assert section == "Part " + re.findall(r"## Part (\d+)", before)[-1]
+
+
+def test_only_real_headings_count(tmp_path):
+    text = "```\n# install it\n```\n#hashtag\n> [!note]- Full transcript\n> Hello there."
+    assert [t for _, _, t in find_headings(text)] == ["Full transcript"]
+    assert sections(tmp_path / "a.txt", "# Not Markdown\nText.")[0][0] == ""
+    assert sections(tmp_path / "Bread.md", "# Bread\nRye.")[0][0] == ""  # repeats the file name

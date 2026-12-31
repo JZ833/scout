@@ -18,7 +18,7 @@ from pathlib import Path
 
 from app import config
 from app.agents import Checker, Source
-from app.chunking import chunk_file
+from app.chunking import Chunk, chunk_file
 from app.claims import Claim
 
 from .run import CORPUS, HERE, RESULTS
@@ -30,16 +30,17 @@ def load_claims(path: Path = PLANTED) -> list[dict]:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def find_passage(doc: str, quote: str, corpus: Path) -> str:
+def find_passage(doc: str, quote: str, corpus: Path) -> Chunk:
     """The indexed passage that holds the quote, cut the same way as in real use."""
     for chunk in chunk_file(corpus / doc, config.CHUNK_SIZE, config.CHUNK_OVERLAP):
         if quote in chunk.text:
-            return chunk.text
+            return chunk
     raise ValueError(f"No single passage of {doc} holds: {quote}")
 
 
 def judge(item: dict, corpus: Path) -> dict:
-    source = Source(1, item["doc"], item["doc"], find_passage(item["doc"], item["quote"], corpus))
+    passage = find_passage(item["doc"], item["quote"], corpus)
+    source = Source(1, passage.id, item["doc"], passage.text, section=passage.section)
     [verdict] = Checker().run([Claim(item["claim"], [1])], [source])
     # "unchecked" is wrong either way: the checker had one job.
     wanted = "supported" if item["supported"] else "unsupported"

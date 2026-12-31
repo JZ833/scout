@@ -18,6 +18,7 @@ export function Sources({ sources, cited, open, onOpen }: Props) {
         <span>{s.source}</span>
       </button>
       {s.orders.length > 0 && <strong className="flag">{countOrders(s.orders.length)} left out</strong>}
+      {s.section && <p className="section">Starts in section: {s.section}</p>}
       <p>{s.text}</p>
     </li>
   );

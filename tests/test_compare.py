@@ -91,9 +91,9 @@ def test_old_reports_are_scored_with_todays_key():
 
 def test_planted_claims_are_balanced_and_use_known_quotes():
     claims = check_checker.load_claims()
-    known = {(f["doc"], f["quote"]) for q in compare.load_questions() for f in q["facts"]}
-    assert len({c["id"] for c in claims}) == len(claims) == 40
-    assert sum(c["supported"] for c in claims) == 20
+    known = {(f["doc"], f["quote"]) for q in compare.load_questions() + compare.load_questions(compare.HARD) for f in q["facts"]}
+    assert len({c["id"] for c in claims}) == len(claims) == 56
+    assert sum(c["supported"] for c in claims) == 28
     assert all((c["doc"], c["quote"]) in known for c in claims)
 
 

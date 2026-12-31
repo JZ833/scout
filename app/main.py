@@ -37,6 +37,7 @@ class Source(BaseModel):
     source: str
     id: str
     distance: float
+    section: str           # the headings the passage starts under
     text: str
     orders: list[str]      # sentences kept from the model, see guard.py
 
@@ -57,6 +58,7 @@ class ResearchSource(BaseModel):
     text: str
     questions: list[str]
     orders: list[str]
+    section: str
 
 
 class ClaimVerdict(BaseModel):
@@ -128,7 +130,7 @@ def ask(req: AskRequest):
         raise HTTPException(404, "No documents indexed yet. POST /ingest first.")
 
     numbered = agents.format_sources(
-        [agents.Source(i, h["id"], h["source"], h["text"], orders=h["orders"]) for i, h in enumerate(hits, 1)])
+        [agents.Source(i, h["id"], h["source"], h["text"], orders=h["orders"], section=h["section"]) for i, h in enumerate(hits, 1)])
     answer = llm.chat([
         {"role": "system", "content": SYSTEM_PROMPT},
         {"role": "user", "content": f"Sources:\n{numbered}\n\nQuestion: {req.question}"},

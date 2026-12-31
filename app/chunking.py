@@ -7,10 +7,16 @@ Why chunk? An embedding represents one piece of text as one vector. A whole
 This module has no heavy dependencies (pypdf is imported only when a PDF is
 read), so its tests run without Ollama or the vector database.
 """
+import re
+from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
 SUPPORTED = {".txt", ".md", ".pdf"}
+
+_HEADING = re.compile(r"(#{1,6})\s+(.+?)(?:\s+#+)?")
+_CALLOUT = re.compile(r">\s*\[![\w-]+\][+-]?\s+(.+)")  # Obsidian: "> [!note]- Full transcript"
+_CALLOUT_LEVEL = 2
 
 
 @dataclass
@@ -19,6 +25,7 @@ class Chunk:
     text: str
     source: str    # path of the file inside the documents folder
     index: int     # position of the chunk within that file
+    section: str = ""  # the headings it starts under, e.g. "Prices > Bread"
 
 
 def read_text(path: Path) -> str:
@@ -65,8 +72,8 @@ def _find_start(text: str, earliest: int, target: int) -> int:
     return space if space != -1 else target
 
 
-def split_text(text: str, size: int, overlap: int) -> list[str]:
-    """Split text into chunks of about `size` characters.
+def _spans(text: str, size: int, overlap: int) -> Iterator[tuple[int, int]]:
+    """Start and end of each chunk. `text` must have its whitespace collapsed.
 
     The end of each chunk repeats at the start of the next, so nothing that
     sits on a boundary is lost. The repeat is about `overlap` characters, and
@@ -78,28 +85,73 @@ def split_text(text: str, size: int, overlap: int) -> list[str]:
     if not 0 <= overlap < size:
         raise ValueError("overlap must be >= 0 and smaller than size")
 
-    text = " ".join(text.split())  # collapse whitespace and newlines
-    chunks: list[str] = []
     start = done = 0  # done: how much of the text is already in a chunk
     while start < len(text):
         end = _find_end(text, start, size, done)
-        piece = text[start:end].strip()
-        if piece:
-            chunks.append(piece)
+        yield start, end
         if end >= len(text):
             break
         # Always move forward, and leave room for at least one new character.
         done = end + 1 if text[end] == " " else end
         earliest = max(done - 2 * overlap, done - size + 1, start + 1)
         start = _find_start(text, earliest, max(done - overlap, earliest))
-    return chunks
+
+
+def _collapse(text: str) -> str:
+    return " ".join(text.split())
+
+
+def split_text(text: str, size: int, overlap: int) -> list[str]:
+    """Split text into chunks of about `size` characters."""
+    text = _collapse(text)
+    return [piece for a, b in _spans(text, size, overlap) if (piece := text[a:b].strip())]
+
+
+def find_headings(text: str) -> list[tuple[int, int, str]]:
+    """(position, level, title) of each Markdown heading.
+
+    The position is the one in the collapsed text, because that is what gets cut.
+    """
+    found, position, in_code = [], 0, False
+    for line in text.splitlines():
+        line = _collapse(line)
+        if not line:
+            continue
+        if line.startswith(("```", "~~~")):
+            in_code = not in_code
+        elif not in_code:  # "# install it" in a code block is a comment
+            if m := _HEADING.fullmatch(line):
+                found.append((position, len(m[1]), m[2]))
+            elif m := _CALLOUT.fullmatch(line):
+                found.append((position, _CALLOUT_LEVEL, m[1]))
+        position += len(line) + 1
+    return found
+
+
+def section_at(headings: list[tuple[int, int, str]], position: int) -> str:
+    """The headings that are in force at a position, outermost first."""
+    trail: list[tuple[int, str]] = []
+    for start, level, title in headings:
+        if start > position:
+            break
+        trail = [(lv, t) for lv, t in trail if lv < level] + [(level, title)]
+    return " > ".join(title for _, title in trail)
 
 
 def chunk_file(path: Path, size: int, overlap: int, name: str | None = None) -> list[Chunk]:
     """Split one file. `name` tells apart files called the same in different folders."""
     name = name or path.name
-    pieces = split_text(read_text(path), size, overlap)
-    return [Chunk(f"{name}::{i}", p, name, i) for i, p in enumerate(pieces)]
+    raw = read_text(path)
+    # A title that repeats the file name adds nothing: the file name is always shown.
+    headings = [h for h in find_headings(raw) if h[2] != path.stem] if path.suffix.lower() == ".md" else []
+    text = _collapse(raw)
+    chunks = []
+    for a, b in _spans(text, size, overlap):
+        if piece := text[a:b].strip():
+            # A span can begin with the space before a heading. Count from the first letter.
+            first = b - len(text[a:b].lstrip())
+            chunks.append(Chunk(f"{name}::{len(chunks)}", piece, name, len(chunks), section_at(headings, first)))
+    return chunks
 
 
 def find_documents(folder: Path) -> list[Path]:

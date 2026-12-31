@@ -16,6 +16,7 @@ export interface Source {
   text: string;
   questions: string[];
   orders: string[]; // sentences that look like orders to an AI, kept from the model
+  section: string; // the headings the passage starts under, "" if none
 }
 
 export interface Result {

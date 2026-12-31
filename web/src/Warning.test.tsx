@@ -4,7 +4,7 @@ import type { Source } from "./types";
 import { Warning } from "./Warning";
 
 const source = (n: number, orders: string[], name = "a.md"): Source => ({
-  n, id: `${name}::${n}`, source: name, text: "", questions: [], orders,
+  n, id: `${name}::${n}`, source: name, text: "", questions: [], orders, section: "",
 });
 const html = (sources: Source[]) => renderToStaticMarkup(<Warning sources={sources} onShow={() => {}} />);
 

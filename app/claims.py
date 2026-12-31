@@ -27,7 +27,7 @@ _ABBREVIATIONS = ("e.g.", "i.e.", "etc.", "vs.", "dr.", "mr.", "ms.", "mrs.", "f
 # "The sources don't cover X" is an honest gap, not a claim to verify. But
 # "The sources don't cover X, but Y is true" hides a claim, so it is not skipped.
 # The test scoring reads gaps with the same verbs (evals/scoring.py).
-GAP_VERBS = "cover|mention|say|state|specify|provide|contain|include|give|answer"
+GAP_VERBS = "cover|mention|say|state|specify|provide|contain|include|give|answer|identify|name"
 _GAP = re.compile(r"\W*(?:the )?sources? (?:do|does|did)(?: not|n['’]t) "
                   rf"(?:(?:actually|clearly|directly|explicitly|specifically) )?(?:{GAP_VERBS})\b", re.I)
 _HIDDEN_CLAIM = re.compile(r";|, only\b|\b(?:but|however|although|though|while|yet)\b", re.I)
@@ -47,6 +47,11 @@ def parse_citations(text: str) -> list[int]:
             ends = [int(n) for n in re.findall(r"\d+", part)]
             numbers.extend(range(ends[0], ends[-1] + 1) if len(ends) > 1 else ends)
     return list(dict.fromkeys(numbers))
+
+
+def numbers(text: str) -> set[float]:
+    """Every number in the text. "1,200" and "1200.0" are the same number."""
+    return {float(n.replace(",", "")) for n in re.findall(r"\d+(?:,\d{3})*(?:\.\d+)?", text)}
 
 
 def strip_citations(text: str) -> str:

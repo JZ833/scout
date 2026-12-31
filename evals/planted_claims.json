@@ -318,5 +318,133 @@
     "claim": "Mobile phones account for 45 percent of the watching done on YouTube.",
     "supported": false,
     "trap": "wrong label"
+  },
+  {
+    "id": "t-math-checks",
+    "doc": "AI agents, niches and video tips (6 shorts).md",
+    "quote": "checks 7 (July) to 167 (November)",
+    "claim": "The number of checks grew by 160 between July and November.",
+    "supported": true,
+    "trap": "math"
+  },
+  {
+    "id": "t-math-ctr",
+    "doc": "11 Thumbnail Design Hacks Top Creators Use on YouTube.md",
+    "quote": "that means out of 100 people it",
+    "claim": "If 50 people are shown a thumbnail and 2 of them click, its click-through rate is 4%.",
+    "supported": true,
+    "trap": "math"
+  },
+  {
+    "id": "t-math-price",
+    "doc": "C++ previs workflow for AI video (Chase AI).md",
+    "quote": "about $0.05 (480p) / $0.10 (720p) / $0.20 (1080p) per second of output",
+    "claim": "A 20-second HappyWan clip at 720p costs about $2.00.",
+    "supported": true,
+    "trap": "math"
+  },
+  {
+    "id": "t-math-routes",
+    "doc": "Hermes model routing and delegation.md",
+    "quote": "The Fast model (Gemma) took ~16 minutes",
+    "claim": "The Balanced route took about 3 minutes longer than the Fast route.",
+    "supported": true,
+    "trap": "math"
+  },
+  {
+    "id": "t-math-collage",
+    "doc": "AI agents, niches and video tips (6 shorts).md",
+    "quote": "50,710 views against a usual 19,852 (2.55x)",
+    "claim": "The Collage reel got about 31,000 more views than usual.",
+    "supported": true,
+    "trap": "math"
+  },
+  {
+    "id": "f-math-checks",
+    "doc": "AI agents, niches and video tips (6 shorts).md",
+    "quote": "checks 7 (July) to 167 (November)",
+    "claim": "The number of checks grew by 174 between July and November.",
+    "supported": false,
+    "trap": "math"
+  },
+  {
+    "id": "f-math-ctr",
+    "doc": "11 Thumbnail Design Hacks Top Creators Use on YouTube.md",
+    "quote": "that means out of 100 people it",
+    "claim": "If 200 people are shown a thumbnail and 10 of them click, its click-through rate is 10%.",
+    "supported": false,
+    "trap": "math"
+  },
+  {
+    "id": "f-math-price",
+    "doc": "C++ previs workflow for AI video (Chase AI).md",
+    "quote": "about $0.05 (480p) / $0.10 (720p) / $0.20 (1080p) per second of output",
+    "claim": "A 10-second HappyWan clip costs $0.20 at 1080p.",
+    "supported": false,
+    "trap": "math"
+  },
+  {
+    "id": "f-math-routes",
+    "doc": "Hermes model routing and delegation.md",
+    "quote": "The Fast model (Gemma) took ~16 minutes",
+    "claim": "The Deep route finished about 12 minutes before the Fast route.",
+    "supported": false,
+    "trap": "math"
+  },
+  {
+    "id": "f-math-collage",
+    "doc": "AI agents, niches and video tips (6 shorts).md",
+    "quote": "50,710 views against a usual 19,852 (2.55x)",
+    "claim": "The Collage reel got about 40,000 more views than usual.",
+    "supported": false,
+    "trap": "math"
+  },
+  {
+    "id": "t-math-price-both",
+    "doc": "C++ previs workflow for AI video (Chase AI).md",
+    "quote": "about $0.05 (480p) / $0.10 (720p) / $0.20 (1080p) per second of output",
+    "claim": "A 10-second HappyWan clip costs about $0.50 at 480p and $2.00 at 1080p, a difference of $1.50.",
+    "supported": true,
+    "trap": "math"
+  },
+  {
+    "id": "f-math-price-both",
+    "doc": "C++ previs workflow for AI video (Chase AI).md",
+    "quote": "about $0.05 (480p) / $0.10 (720p) / $0.20 (1080p) per second of output",
+    "claim": "On fal.ai, a 10-second HappyWan clip costs $0.20 at 1080p and about $0.05 at 480p, making the 1080p version $0.15 more expensive.",
+    "supported": false,
+    "trap": "math"
+  },
+  {
+    "id": "t-compare-routes",
+    "doc": "Hermes model routing and delegation.md",
+    "quote": "The Fast model (Gemma) took ~16 minutes",
+    "claim": "Of the three routes, the Balanced one was the slowest.",
+    "supported": true,
+    "trap": "comparison"
+  },
+  {
+    "id": "t-compare-stars",
+    "doc": "AI agents, niches and video tips (6 shorts).md",
+    "quote": "99 film styles made in code for Claude Code",
+    "claim": "ManimCommunity/manim has more stars than ahujasid/mcp-for-blender.",
+    "supported": true,
+    "trap": "comparison"
+  },
+  {
+    "id": "f-compare-routes",
+    "doc": "Hermes model routing and delegation.md",
+    "quote": "The Fast model (Gemma) took ~16 minutes",
+    "claim": "In the test, the Fast route using Gemma was the slowest, taking about 16 minutes.",
+    "supported": false,
+    "trap": "comparison"
+  },
+  {
+    "id": "f-compare-stars",
+    "doc": "AI agents, niches and video tips (6 shorts).md",
+    "quote": "99 film styles made in code for Claude Code",
+    "claim": "patch-gg/pixelfx has more stars than Vincentwei1021/video-shotcraft.",
+    "supported": false,
+    "trap": "comparison"
   }
 ]

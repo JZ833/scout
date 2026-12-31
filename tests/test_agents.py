@@ -2,8 +2,8 @@
 import pytest
 
 from app import config, llm, store
-from app.agents import Checker, Planner, Researcher, Source, Verdict, Writer
-from app.claims import split_claims
+from app.agents import Checker, Planner, Researcher, Source, Verdict, Writer, format_sources, working_rule
+from app.claims import Claim, split_claims
 
 SOURCES = [Source(1, "a.md::0", "a.md", "Cats sleep 15 hours a day."),
            Source(2, "b.md::0", "b.md", "Dogs bark at strangers.")]
@@ -45,7 +45,7 @@ def test_planner_falls_back_to_the_question(json_reply, bad):
 
 def test_researcher_numbers_each_passage_once(monkeypatch):
     def hit(cid):
-        return {"id": cid, "source": "a.md", "text": cid, "distance": 0.1, "orders": []}
+        return {"id": cid, "source": "a.md", "text": cid, "distance": 0.1, "orders": [], "section": ""}
     results = {"q1": [hit("x"), hit("y")], "q2": [hit("y"), hit("z")]}
     monkeypatch.setattr(store, "search", lambda q, k: results[q])
 
@@ -104,3 +104,33 @@ def test_checker_reports_unsupported(json_reply):
 def test_failed_check_is_never_a_pass(json_reply, bad):
     json_reply(bad)
     assert check("Cats sleep [1].")[0].status == "unchecked"
+
+
+# --- Working things out before judging
+
+@pytest.mark.parametrize("claim,needs", [
+    ("A clip costs $2.00.", True),                       # 2 is not in the source
+    ("It costs $0.2 per second.", False),                # 0.2 is 0.20
+    ("The fast route was the slowest.", True),
+    ("Rye has more views than milk.", True),
+    ("Use milk rather than rye.", False),
+    ("It is the best test.", False),
+])
+def test_code_decides_when_something_must_be_worked_out(claim, needs):
+    assert bool(working_rule(claim, "It costs $0.20 per second.")) is needs
+
+
+def test_checker_writes_the_working_before_the_verdict(monkeypatch):
+    asked = []
+    monkeypatch.setattr(llm, "chat_json", lambda m, schema: asked.append((m[0]["content"], schema))
+                        or {"reason": "ok", "supported": True})
+    claims = [Claim("Cats sleep 105 hours a week [1].", [1]), Claim("Cats sleep 15 hours a day [1].", [1])]
+    list(Checker().run(claims, SOURCES))
+    (first_rule, first), (second_rule, second) = asked
+    assert list(first["properties"])[0] == "working" and "105" in first_rule
+    assert "working" not in second["properties"] and "do not state these numbers" not in second_rule
+
+
+def test_model_sees_the_section():
+    source = Source(1, "a.md::1", "a.md", "Rye is 4 dollars.", section="Prices > Bread")
+    assert format_sources([source]) == "[1] (a.md, starts in section: Prices > Bread) Rye is 4 dollars."

@@ -169,3 +169,5 @@ summary { min-height: 44px; padding-top: 10px; border-top: 1px solid var(--line)
 @media (prefers-reduced-motion: reduce) {
   .pointer { transition: none; }
 }
+
+.sources .section { color: var(--soft); font-size: 14px; }

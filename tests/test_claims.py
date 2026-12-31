@@ -43,6 +43,8 @@ def test_uncited_sentence_is_kept_so_it_can_be_flagged():
 @pytest.mark.parametrize("gap", [
     "The sources do not mention what Harvey charges.",
     "The source doesn't explicitly state a price.",
+    "The sources do not identify the tool that was used.",
+    "The sources do not name a company.",
     "The sources do not specify the exact speed (e.g., per second) at which these copies were generated.",
 ])
 def test_other_wordings_of_a_gap_are_not_claims(gap):

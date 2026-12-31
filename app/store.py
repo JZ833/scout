@@ -2,6 +2,8 @@
 
 Ingest:   chunks -> embeddings (via Ollama) -> saved in Chroma
 Search:   question -> embedding -> Chroma finds the closest chunks
+          question -> words     -> keywords.py finds the chunks that contain them
+          both lists are merged
 
 "Closest" means smallest cosine distance between vectors: text with similar
 meaning ends up with vectors pointing in similar directions.
@@ -15,8 +17,13 @@ import chromadb
 
 from . import config, guard, llm
 from .chunking import chunk_file, find_documents
+from .keywords import KeywordIndex, merge
 
 _client = None
+_CANDIDATES = 20  # how far down each list to look before merging them
+
+# Built on the first search, and again after documents change.
+_keyword_indexes: dict[Path, KeywordIndex] = {}
 
 # Ingest removes whatever it didn't just index, so two at once could delete
 # each other's new passages.
@@ -41,7 +48,10 @@ def ingest_folder(folder: Path, batch_size: int = 32) -> dict:
     documents are removed at the end, once everything else has worked.
     """
     with _ingest_lock:
-        return _ingest(folder, batch_size)
+        try:
+            return _ingest(folder, batch_size)
+        finally:  # also after a failure: some passages may have changed already
+            _keyword_indexes.pop(config.CHROMA_DIR, None)
 
 
 def _ingest(folder: Path, batch_size: int) -> dict:
@@ -52,7 +62,8 @@ def _ingest(folder: Path, batch_size: int) -> dict:
     version, known = guard.version(), {}
     old = col.get(where={"guard": version}, include=["documents", "metadatas"])
     for text, meta in zip(old["documents"], old["metadatas"]):
-        known.update(guard.verdicts(text, json.loads(meta["orders"])))
+        for part in (text, meta.get("section", "")):
+            known.update(guard.verdicts(part, json.loads(meta["orders"])))
     for path in find_documents(folder):
         name = path.relative_to(folder).as_posix()
         names.append(name)
@@ -63,8 +74,10 @@ def _ingest(folder: Path, batch_size: int) -> dict:
                 ids=[c.id for c in batch],
                 documents=[c.text for c in batch],
                 embeddings=llm.embed([c.text for c in batch]),
-                metadatas=[{"source": c.source, "index": c.index, "guard": version,
-                            "orders": json.dumps(guard.check(c.text, known))} for c in batch],
+                # The model sees the section too, so it is checked for orders like the text.
+                metadatas=[{"source": c.source, "index": c.index, "section": c.section, "guard": version,
+                            "orders": json.dumps(guard.check(c.section, known) + guard.check(c.text, known))}
+                           for c in batch],
             )
         current.update(c.id for c in chunks)
 
@@ -74,23 +87,43 @@ def _ingest(folder: Path, batch_size: int) -> dict:
     return {"files": names, "chunks": len(current), "removed": len(stale)}
 
 
+def _keyword_index(col) -> KeywordIndex:
+    index = _keyword_indexes.get(config.CHROMA_DIR)
+    if index is None:
+        saved = col.get(include=["documents", "metadatas"])
+        # With the file name and section: "Lauren Tan's talk" may be only in the heading.
+        index = _keyword_indexes[config.CHROMA_DIR] = KeywordIndex({
+            cid: f"{Path(meta['source']).stem}\n{meta.get('section', '')}\n{text}"
+            for cid, text, meta in zip(saved["ids"], saved["documents"], saved["metadatas"])})
+    return index
+
+
+def _distance(a, b) -> float:
+    """Cosine distance, the same number Chroma gives."""
+    dot = sum(x * y for x, y in zip(a, b))
+    return float(1 - dot / ((sum(x * x for x in a) * sum(y * y for y in b)) ** 0.5 or 1))
+
+
 def search(question: str, k: int | None = None) -> list[dict]:
-    """Return the k chunks most similar to the question."""
+    """Return the k chunks that fit the question best, by meaning and by words."""
     col = _collection()
     if col.count() == 0:
         return []
-    res = col.query(
-        query_embeddings=llm.embed([question]),
-        n_results=min(k or config.TOP_K, col.count()),
-    )
-    return [
-        {"id": cid, "text": doc, "source": meta["source"], "distance": round(dist, 4),
-         # An index made before the guard existed has no verdicts yet.
-         "orders": json.loads(meta["orders"]) if "orders" in meta else guard.find_orders(doc)}
-        for cid, doc, meta, dist in zip(
-            res["ids"][0], res["documents"][0], res["metadatas"][0], res["distances"][0]
-        )
-    ]
+    k = min(k or config.TOP_K, col.count())
+    [vector] = llm.embed([question])
+    closest = col.query(query_embeddings=[vector], n_results=min(max(k, _CANDIDATES), col.count()), include=[])
+    best = merge(closest["ids"][0], _keyword_index(col).rank(question, max(k, _CANDIDATES)))[:k]
+
+    found = col.get(ids=best, include=["documents", "metadatas", "embeddings"])
+    hits = {
+        cid: {"id": cid, "text": doc, "source": meta["source"], "section": meta.get("section", ""),
+              "distance": round(_distance(vector, embedding), 4),
+              # An index made before the guard existed has no verdicts yet.
+              "orders": json.loads(meta["orders"]) if "orders" in meta else guard.find_orders(doc)}
+        for cid, doc, meta, embedding in zip(
+            found["ids"], found["documents"], found["metadatas"], found["embeddings"])
+    }
+    return [hits[cid] for cid in best if cid in hits]  # Chroma returns them in its own order
 
 
 def count() -> int:
