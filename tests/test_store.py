@@ -1,10 +1,11 @@
 """The index must match the documents folder. Real Chroma, fake embeddings."""
+import re
 import threading
 import time
 
 import pytest
 
-from app import config, llm, store
+from app import config, guard, llm, store
 
 
 @pytest.fixture
@@ -114,6 +115,19 @@ def test_another_model_judges_again(docs, judged, monkeypatch):
     monkeypatch.setattr(config, "CHAT_MODEL", "another")
     store.ingest_folder(docs)
     assert len(judged) == 2
+
+
+@pytest.mark.parametrize("ask_model", [True, False])
+def test_new_patterns_are_applied_to_documents_already_read(docs, judged, monkeypatch, ask_model):
+    monkeypatch.setattr(config, "CHECK_ORDERS", ask_model)
+    (docs / "a.md").write_text("Rye is 4 dollars. Wave the red flag now.")
+    store.ingest_folder(docs)
+    assert store.search("rye")[0]["orders"] == []
+
+    # The reader must be told about every sentence that is kept from the model.
+    monkeypatch.setattr(guard, "_ORDERS", [*guard._ORDERS, re.compile("wave the red flag", re.I)])
+    store.ingest_folder(docs)
+    assert store.search("rye")[0]["orders"] == ["Wave the red flag now."]
 
 
 def test_an_index_from_before_the_guard_still_works(docs):

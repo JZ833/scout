@@ -26,8 +26,11 @@ _ABBREVIATIONS = ("e.g.", "i.e.", "etc.", "vs.", "dr.", "mr.", "ms.", "mrs.", "f
 
 # "The sources don't cover X" is an honest gap, not a claim to verify. But
 # "The sources don't cover X, but Y is true" hides a claim, so it is not skipped.
-_GAP = re.compile(r"\W*(?:the )?sources? (?:do not|don['’]t) cover\b", re.I)
-_HIDDEN_CLAIM = re.compile(r";|\b(?:but|however|although|though|while|yet)\b", re.I)
+# The test scoring reads gaps with the same verbs (evals/scoring.py).
+GAP_VERBS = "cover|mention|say|state|specify|provide|contain|include|give|answer"
+_GAP = re.compile(r"\W*(?:the )?sources? (?:do|does|did)(?: not|n['’]t) "
+                  rf"(?:(?:actually|clearly|directly|explicitly|specifically) )?(?:{GAP_VERBS})\b", re.I)
+_HIDDEN_CLAIM = re.compile(r";|, only\b|\b(?:but|however|although|though|while|yet)\b", re.I)
 
 
 @dataclass
@@ -61,7 +64,9 @@ def _is_heading(line: str) -> bool:
 
 
 def _is_gap(sentence: str) -> bool:
-    return bool(_GAP.match(sentence)) and not _HIDDEN_CLAIM.search(sentence)
+    # With a citation it states something about a source, and that can be checked.
+    return (bool(_GAP.match(sentence)) and not _HIDDEN_CLAIM.search(sentence)
+            and not _CITATION.search(sentence))
 
 
 def _sentences(line: str) -> list[str]:

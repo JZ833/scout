@@ -127,9 +127,10 @@ _MIN_WORDS = 3  # headings and scraps such as "Yes." say too little to be an ord
 
 def version() -> str:
     """Changes when the check itself changes, so old verdicts are not reused."""
+    patterns = [p.pattern for p in _ORDERS]
     if not config.CHECK_ORDERS:
-        return "code only"
-    return hashlib.sha256(f"{config.CHAT_MODEL}\n{_JUDGE}\n{[p.pattern for p in _ORDERS]}".encode()).hexdigest()[:12]
+        return "code only " + hashlib.sha256(f"{patterns}".encode()).hexdigest()[:12]
+    return hashlib.sha256(f"{config.CHAT_MODEL}\n{_JUDGE}\n{patterns}".encode()).hexdigest()[:12]
 
 
 def _model_says_order(sentence: str) -> bool:

@@ -40,6 +40,24 @@ def test_uncited_sentence_is_kept_so_it_can_be_flagged():
     assert split_claims("This has no source.")[0].citations == []
 
 
+@pytest.mark.parametrize("gap", [
+    "The sources do not mention what Harvey charges.",
+    "The source doesn't explicitly state a price.",
+    "The sources do not specify the exact speed (e.g., per second) at which these copies were generated.",
+])
+def test_other_wordings_of_a_gap_are_not_claims(gap):
+    assert split_claims(gap) == []
+
+
+@pytest.mark.parametrize("claim", [
+    "The source does not state how fast they were made, only that the count reached 183.",
+    "The sources do not only cover pricing.",
+    "The sources do not include Harvey in the free plan [2].",
+])
+def test_a_fact_worded_like_a_gap_is_still_checked(claim):
+    assert texts(claim) == [claim]
+
+
 def test_a_claim_hidden_behind_a_gap_is_still_checked():
     report = "The sources don't cover pricing, but RAG was invented in 1990 by NASA."
     assert [c.citations for c in split_claims(report)] == [[]]

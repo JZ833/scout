@@ -5,12 +5,12 @@ grade its own work, and the same report must get the same score every time.
 """
 import re
 
-from app.claims import parse_citations, split_claims, strip_citations
+from app.claims import GAP_VERBS, parse_citations, split_claims, strip_citations
 
 # How a report admits that the documents don't have the answer.
 _GAP = re.compile(
     r"(?:sources?|documents?|notes?|passages?)\b[^.\n]{0,40}\b(?:do|does|did)(?: not|n['’]t) "
-    r"(?:\w+ )?(?:cover|mention|say|state|specify|provide|contain|include|give|answer)"
+    rf"(?:\w+ )?(?:{GAP_VERBS})"
     r"|\bnot (?:covered|mentioned|stated|specified|provided)\b", re.I)
 
 

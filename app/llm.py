@@ -5,7 +5,7 @@ We call two endpoints:
   POST /api/chat   -> asks the chat model a question
 
 Talking to the HTTP API directly (instead of a wrapper library) keeps it
-obvious what is happening, which is easier to explain in an interview.
+obvious what is sent to the model and what comes back.
 """
 import json
 import time

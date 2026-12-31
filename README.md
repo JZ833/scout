@@ -45,6 +45,17 @@ The page shows this live. `POST /research/stream` sends one line of JSON after e
 | `app/store.py` | Stores and searches embeddings in Chroma, and drops passages from deleted documents |
 | `app/main.py` | FastAPI endpoints: `/health`, `/documents`, `/ingest`, `/upload`, `/ask`, `/research`, `/research/stream`. Also serves the page |
 
+## Design decisions
+
+- **No agent framework.** Each agent is a small class with one job, and `app/research.py` runs them in order. The steps are fixed, so a framework would add code without removing any. Each agent can be tested alone.
+- **Code decides what code can decide.** Missing and made-up citations are found without a model. The model gets one question it is needed for: does this source support this claim?
+- **One fix, kept only if it is better.** A writer and a checker that disagree could loop forever. The rewrite must have fewer problems and a larger share of supported claims, so adding easy claims or deleting good ones doesn't win.
+- **A failed check is never a pass.** If the checker gives no usable answer, the claim is marked `unchecked`.
+- **Documents are untrusted, and are checked when they are added.** Each sentence is judged once and the verdict is saved, so questions don't get slower. The reader sees every sentence that was kept from the model.
+- **The scoring uses no model.** Facts are matched as plain text, so a model can't grade its own work.
+
+The main open question: the same model writes and checks, and the checker has not yet been shown to improve the answers (see [Accuracy test](#accuracy-test)).
+
 ## Run it (Windows, no Docker)
 
 Requires Python 3.12, Node 24 and Ollama.
