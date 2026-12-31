@@ -58,7 +58,7 @@ The page shows this live. `POST /research/stream` sends one line of JSON after e
 - **Documents are untrusted, and are checked when they are added.** Each sentence is judged once and the verdict is saved, so questions don't get slower. The reader sees every sentence that was kept from the model.
 - **The scoring uses no model.** Facts are matched as plain text, so a model can't grade its own work.
 
-The main open question: the same model writes and checks, and the checker has not yet been shown to improve the answers (see [Accuracy test](#accuracy-test)).
+The main open question: the same model writes and checks. In ten runs the checker fixed 15 of 500 answers and broke none, but all 15 came from three questions that were already known to fail (see [Ten runs of every question](#ten-runs-of-every-question)).
 
 ## Run it (Windows, no Docker)
 
@@ -125,7 +125,7 @@ What changed: the original question is now searched as well as the planner's sub
 How to read this:
 
 - The fixes were made after seeing these questions, so 20/20 is not an estimate for new ones.
-- The checker's effect is unproven: it gained one question in the first run (17 to 18) and none in the second, where the drafts were already right.
+- These two runs don't show whether the checker helps: it gained one question in the first (17 to 18) and none in the second, where the drafts were already right. [Ten runs](#ten-runs-of-every-question) say more.
 - The first automatic score was 17/20. Reading every report showed one answer was right but worded differently from the key, so the key was corrected and the saved reports were scored again.
 - `nomic-embed-text` recommends task labels (`search_query:` and `search_document:`). They made no clear difference here, so they are not used.
 
@@ -164,6 +164,25 @@ So the fixes helped on questions that depend on exact names and headings, and **
 - One answer gives both numbers (7 and 167) but not the difference that was asked for.
 
 The 14 questions were not used to choose a fix, except that search variants were compared on all 50 questions. They are few, and each result is one run.
+
+### Ten runs of every question
+
+One run varies, so on 2026-12-31 all 50 questions were asked ten times with the same code, after the four fixes (500 answers, 33 minutes). Scored by plain text matching, not read by hand:
+
+| Questions fully right, average | First draft | After the checker | Worst and best run |
+|---|---|---|---|
+| first 20 questions | 20.0 | 20.0 | 20 and 20 |
+| 16 harder questions | 9.8 | 10.7 | 9 and 12 |
+| 14 other questions | 13.1 | 13.7 | 13 and 14 |
+
+**The checker helps a little.** It turned 15 wrong drafts into right answers and no right draft into a wrong answer. But all 15 come from three questions, each with a calculation or a comparison, and the checker was improved after those questions had failed. New questions are needed to know whether it helps in general.
+
+It is not a reliable alarm:
+
+- It found a problem in 54 of the 71 wrong drafts, but also in 100 of the 429 right ones.
+- Of the 56 final answers that were still wrong, 35 had no warning at all.
+
+Four of the harder questions failed all ten times. For three, search missed a passage that was needed. The fourth gives both numbers (7 and 167) but not the difference. Better search is the next thing to improve.
 
 ### Did a change break something?
 
