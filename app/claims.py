@@ -12,6 +12,9 @@ _CITATION = re.compile(rf"\[({_NUMBERS})\]")
 
 # "Claim. [1]" -> "Claim [1]." so the citation stays with its own sentence.
 _TRAILING = re.compile(rf"([.!?])((?:\s*\[{_NUMBERS}\])+)")
+# The same after a closing quote, bracket or bold mark: 'It "works." [1]' -> 'It "works" [1].'
+# Only where a new sentence can start, because "(Acme Inc.) [1] charges" goes on.
+_TRAILING_CLOSED = re.compile(rf"([.!?])([\"'”’)*_]+)((?:\s*\[{_NUMBERS}\])++)(?=$|\s+[^\sa-z])")
 
 _SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
 _BULLET = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+")
@@ -98,7 +101,7 @@ def split_claims(report: str) -> list[Claim]:
         line = _BULLET.sub("", line).strip()
         if not line or line.startswith("#"):
             continue
-        line = _TRAILING.sub(r"\2\1", line)
+        line = _TRAILING_CLOSED.sub(r"\2\3\1", _TRAILING.sub(r"\2\1", line))
         for sentence in _sentences(line):
             sentence = sentence.strip()
             words = _CITATION.sub("", sentence).strip(" ,.")

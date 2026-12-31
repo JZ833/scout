@@ -22,6 +22,19 @@ def test_citation_after_the_full_stop_stays_with_its_sentence():
     assert [c.citations for c in claims] == [[1], [2]]
 
 
+@pytest.mark.parametrize("first", ['It is "fully operational." [1]', "It is “fully operational.” [1] [2]",
+                                   "It works (mostly.) [1]", "**It works.** [1]"])
+def test_a_quote_or_bracket_after_the_full_stop_still_ends_the_sentence(first):
+    claims = split_claims(f"{first} Dogs bark [3].")
+    assert len(claims) == 2
+    assert claims[0].citations[0] == 1 and claims[1].citations == [3]
+
+
+def test_a_quote_or_bracket_inside_a_sentence_does_not_end_it():
+    assert len(texts("The maker (Acme Inc.) [1][2] charges 5 dollars [3].")) == 1
+    assert len(texts('He asked "is it fast?" [1], and it was [2].')) == 1
+
+
 def test_headings_leadins_and_gaps_are_not_claims():
     report = "# Title\n\nThere are two stages:\n\nThe sources don't cover the price.\nThe sources do not cover cost."
     assert split_claims(report) == []

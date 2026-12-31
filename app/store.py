@@ -24,6 +24,9 @@ _CANDIDATES = 20  # how far down each list to look before merging them
 
 # Built on the first search, and again after documents change.
 _keyword_indexes: dict[Path, KeywordIndex] = {}
+# Held while building, so a search can't save an index of the old passages
+# after ingest has thrown it away.
+_keyword_lock = threading.Lock()
 
 # Ingest removes whatever it didn't just index, so two at once could delete
 # each other's new passages.
@@ -51,7 +54,8 @@ def ingest_folder(folder: Path, batch_size: int = 32) -> dict:
         try:
             return _ingest(folder, batch_size)
         finally:  # also after a failure: some passages may have changed already
-            _keyword_indexes.pop(config.CHROMA_DIR, None)
+            with _keyword_lock:
+                _keyword_indexes.pop(config.CHROMA_DIR, None)
 
 
 def _ingest(folder: Path, batch_size: int) -> dict:
@@ -88,14 +92,15 @@ def _ingest(folder: Path, batch_size: int) -> dict:
 
 
 def _keyword_index(col) -> KeywordIndex:
-    index = _keyword_indexes.get(config.CHROMA_DIR)
-    if index is None:
-        saved = col.get(include=["documents", "metadatas"])
-        # With the file name and section: "Lauren Tan's talk" may be only in the heading.
-        index = _keyword_indexes[config.CHROMA_DIR] = KeywordIndex({
-            cid: f"{Path(meta['source']).stem}\n{meta.get('section', '')}\n{text}"
-            for cid, text, meta in zip(saved["ids"], saved["documents"], saved["metadatas"])})
-    return index
+    with _keyword_lock:
+        index = _keyword_indexes.get(config.CHROMA_DIR)
+        if index is None:
+            saved = col.get(include=["documents", "metadatas"])
+            # With the file name and section: "Lauren Tan's talk" may be only in the heading.
+            index = _keyword_indexes[config.CHROMA_DIR] = KeywordIndex({
+                cid: f"{Path(meta['source']).stem}\n{meta.get('section', '')}\n{text}"
+                for cid, text, meta in zip(saved["ids"], saved["documents"], saved["metadatas"])})
+        return index
 
 
 def _distance(a, b) -> float:
