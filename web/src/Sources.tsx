@@ -1,3 +1,4 @@
+import { readable } from "./passage";
 import { countOrders } from "./Warning";
 import type { Source } from "./types";
 
@@ -19,7 +20,7 @@ export function Sources({ sources, cited, open, onOpen }: Props) {
       </button>
       {s.orders.length > 0 && <strong className="flag">{countOrders(s.orders.length)} left out</strong>}
       {s.section && <p className="section">Starts in section: {s.section}</p>}
-      <p>{s.text}</p>
+      <p>{s.source.toLowerCase().endsWith(".md") ? readable(s.text) : s.text}</p>
     </li>
   );
 

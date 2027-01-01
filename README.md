@@ -32,6 +32,7 @@ The page shows this live. `POST /research/stream` sends one line of JSON after e
 |---|---|
 | `web/src/run.ts` | Turns the events into what the page shows (one plain function, tested without a browser) |
 | `web/src/api.ts` | Reads the event stream, even when a line arrives in pieces |
+| `web/src/passage.ts` | Takes the Markdown marks out of a source passage so it is easy to read, without losing a word |
 | `web/src/Warning.tsx` | Shows the reader every sentence that was left out |
 | `web/src/Report.tsx` | Draws the report with clickable citations, and drops pictures and outside links |
 | `app/agents.py` | The four agents |
